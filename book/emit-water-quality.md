@@ -1,33 +1,40 @@
 # EMIT water quality: step by step
 
-Use this workflow to estimate chlorophyll-a (Chl-a), total suspended solids (TSS), and colored dissolved organic matter absorption at 440 nm (aCDOM₄₄₀) from EMIT imagery. The tested example is the October 6, 2024, 15:17 UTC coastal Texas scene.
+The EMIT inference release produces **chlorophyll-a (Chl-a), total suspended solids (TSS), and colored dissolved organic matter absorption at 440 nm (aCDOM₄₄₀)**. It includes pretrained checkpoints and the fitted scalers needed to run them, not training code or training data.
 
-## 1. Download a matching scene
+## 1. Set up the tools
 
-From [NASA Earthdata Search](https://search.earthdata.nasa.gov/), download the EMIT Level 1B radiance (`EMIT_L1B_RAD`) and observation (`EMIT_L1B_OBS`) NetCDF files for the same granule. Keep them in the same folder. For the example, both names share `20241006T151732_2428010_015`. The NASA Level 2A product is optional for a background image; it does not replace the L1B input for ACOLITE.
+[Download the repository](https://github.com/bingqing-liu/Coastal-Water-Quality) and open a terminal in it. In a separate Python 3.11 environment, install the inference dependencies:
 
-## 2. Run atmospheric correction
-
-Use [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0), the release used for the tested scene. Download this repository and, from its root, run the preprocessing script with your own input, ACOLITE executable, and a new output directory:
-
-```bash
-python emit/preprocess.py "/path/to/EMIT_L1B_RAD_001_20241006T151732_2428010_015.nc" --acolite "/path/to/acolite" --output "/path/to/new-output"
+```sh
+python -m pip install -r emit/workflow/requirements.txt
 ```
 
-On Windows, point `--acolite` to `acolite.exe`. The script records the run settings and checks that ACOLITE produced an `*_L2W.nc` file. This is the aquatic remote-sensing reflectance (Rrs) input to the retrieval.
+Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0) for your operating system. For automatic download, configure [NASA Earthdata Login](https://urs.earthdata.nasa.gov/) for [earthaccess](https://earthaccess.readthedocs.io/). Never put your Earthdata credentials in the repository.
 
-The tested template uses Dark Spectrum Fitting and applies a **1600 nm SWIR brightness mask at 0.10** (the actual band was 1603 nm for this granule). It screens negative reflectance over **420–730 nm**. These are the settings tested for this example, not recommended thresholds for all scenes.
+## 2. Select a scene and run
 
-## 3. Predict the three water-quality products
+This example uses the October 6, 2024, 15:17 UTC coastal Texas scene. Replace the ACOLITE path with the installation directory on your computer:
 
-Use the L2W Rrs with the corresponding trained MoE-VAE checkpoints and scalers. Apply the wavelength selection, input scaling, and inverse output transforms for each product. Keep the native geolocation and leave masked pixels as NoData. The public preprocessing script does not run the model, and this page does not distribute its weights.
+```sh
+python emit/workflow/run_workflow.py --granule EMIT_L1B_RAD_001_20241006T151732_2428010_015 --acolite-dir "/path/to/acolite" --output ./emit-example
+```
 
-## 4. Map and check the outputs
+The command looks up the NASA granule and downloads the matching **L1B radiance (RAD)** and **observation (OBS)** files. If you already have both, put them in the same folder and use `--rad /path/to/radiance.nc` instead of `--granule`. Use a new output directory for every run.
 
-- **Chl-a:** mg m⁻³; example display range 0–30.
-- **TSS:** g m⁻³; example display range 0–30.
-- **aCDOM₄₄₀:** m⁻¹; example display range approximately 0.213–0.8.
+## 3. Atmospheric correction and prediction
 
-Use fixed color limits when comparing runs. Treat pixels beyond those limits as saturated on the map, not as measured values. To diagnose a difference between two runs, compare coverage first, then compare Rrs and predictions for pixels that both runs retained.
+ACOLITE applies Dark Spectrum Fitting and writes `*_L2W.nc` with aquatic remote-sensing reflectance (Rrs). The template tested for this example uses a **1600 nm SWIR brightness mask at 0.10** (actual band 1603 nm for this granule) and negative-reflectance screening over **420–730 nm**. These settings are not assumed to be optimal for every scene.
 
-[Preprocessing source and settings on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit)
+The workflow applies the released models and their fitted scalers to the valid Rrs pixels. Use `--l2w /path/to/scene_L2W.nc` in place of `--granule` if you have an L2W made with the same template and want to skip download and atmospheric correction.
+
+## 4. Read the maps and data
+
+- `chla.png`: Chl-a in mg m⁻³, displayed from 0 to 30.
+- `tss.png`: TSS in g m⁻³, displayed from 0 to 30.
+- `acdom.png`: aCDOM₄₄₀ in m⁻¹, displayed from about 0.213 to 0.8.
+- `predictions.nc` and `predictions.npz`: native-grid arrays with geolocation. Invalid retrievals remain NoData.
+
+These are satellite-derived estimates, not in situ measurements. Color limits affect only the maps. For comparisons, keep the limits fixed and distinguish changes in valid-pixel coverage from changes in values at pixels retained in both runs.
+
+[Inference source and pretrained files on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit)
