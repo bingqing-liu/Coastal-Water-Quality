@@ -6,7 +6,7 @@
 #######################################################################################
 # Book settings
 title: Coastal Water Quality # The title of the book. Will be placed in the left navbar.
-author: Qiusheng Wu # The author of the book
+author: Coastal Water Quality project # Guide publisher
 copyright: "2024" # Copyright year to be placed in the footer
 logo: logo.png # A path to the book logo
 # Patterns to skip when building the book. Can be glob-style (e.g. "*skip.ipynb")
