@@ -1,0 +1,6 @@
+torch>=2.6
+numpy>=1.26
+netCDF4>=1.7
+xarray>=2025.3
+earthaccess>=0.14
+matplotlib>=3.10
