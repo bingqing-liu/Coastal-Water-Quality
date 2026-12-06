@@ -1,26 +1,23 @@
 # Coastal Water Quality
 
+**Satellite remote sensing for coastal water quality**
 
+This research website brings together **EMIT, PACE, and Sentinel** satellite observations to study water quality in coastal and estuarine waters. The current runnable example uses EMIT to map chlorophyll-a, total suspended solids, and colored dissolved organic matter absorption.
 
-## Usage
+- [Visit the research website](https://bingqing-liu.github.io/Coastal-Water-Quality/)
+- [Follow the step-by-step EMIT guide](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html)
+- [Browse the EMIT workflow and pretrained models](emit/workflow/)
 
-### Building the book
+## Build the website locally
 
-If you'd like to develop and/or build the Jupyter Book Demo book, you should:
+From the repository root, install the Jupyter Book dependencies in a separate Python environment, then build the site:
 
-1. Clone this repository
-2. Run `pip install -r requirements.txt` (it is recommended you do this within a virtual environment)
-3. (Optional) Edit the books source files located in the `jupyter-book-demo/` directory
-4. Run `jupyter-book clean .` to remove any existing builds
-5. Run `jupyter-book build .` to build the book
+```sh
+python -m pip install -r requirements.txt
+jupyter-book build .
+```
 
-A fully-rendered HTML version of the book will be built in `jupyter-book-demo/_build/html/`.
-
-### Hosting the book
-
-Please see the [Jupyter Book documentation](https://jupyterbook.org/publish/web.html) to discover options for deploying a book online using services such as GitHub, GitLab, or Netlify.
-
-For GitHub and GitLab deployment specifically, the [cookiecutter-jupyter-book](https://github.com/executablebooks/cookiecutter-jupyter-book) includes templates for, and information about, optional continuous integration (CI) workflow files to help easily and automatically deploy books online with GitHub or GitLab. For example, if you chose `github` for the `include_ci` cookiecutter option, your book template was created with a GitHub actions workflow file that, once pushed to GitHub, automatically renders and pushes your book to the `gh-pages` branch of your repo and hosts it on GitHub Pages when a push or pull request is made to the main branch.
+Open `_build/html/index.html` to preview it.
 
 ## Contributors
 
