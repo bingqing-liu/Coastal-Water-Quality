@@ -8,7 +8,7 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 **NASA missions:** [EMIT](https://earth.jpl.nasa.gov/emit/) · [PACE](https://pace.gsfc.nasa.gov/)
 
-**Python tools:** [HyperCoast](https://hypercoast.org/)
+**Software used in the EMIT tutorial:** [HyperCoast](https://hypercoast.org/)
 
 ```{image} assets/hypercoast-project-logo.png
 :alt: HyperCoast open-source Python project logo
