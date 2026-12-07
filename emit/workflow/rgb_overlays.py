@@ -29,15 +29,22 @@ def _check_grid(expected, actual, name):
         raise ValueError(f"{name} does not match the native L2W geolocation grid.")
 
 
-def _band(ds, prefix, target):
+def _band(ds, prefix, target, *, limits=None):
     candidates = []
     for k in ds.variables:
         m = re.fullmatch(rf"{prefix}_(\d+(?:\.\d+)?)", k)
-        if m:
+        if m and (limits is None or limits[0] <= float(m[1]) <= limits[1]):
             candidates.append((float(m[1]), k))
     if not candidates:
         raise ValueError(f"No {prefix} spectral bands found.")
     return min(candidates, key=lambda pair: abs(pair[0] - target))
+
+
+def rrs_preview_band(ds, wavelength):
+    """Find the nearest native Rrs band within the preview wavelength range."""
+    if not np.isfinite(wavelength) or not 400 <= wavelength <= 900:
+        raise ValueError("Choose a preview wavelength between 400 and 900 nm.")
+    return _band(ds, "Rrs", wavelength, limits=(400, 900))
 
 
 def _rgb_path(l2w, rgb_source):
@@ -158,16 +165,16 @@ def _draw(grid, background, data, output, title, colorbar_label, lim, cmap, alph
     return output
 
 
-def make_rrs_overlay(l2w, output_path, *, rgb_source=None, marker=None):
-    """Save the green-band Rrs map on EMIT RGB; marker is optional (row, col)."""
+def make_rrs_overlay(l2w, output_path, *, wavelength=559, rgb_source=None, marker=None):
+    """Save a selected native Rrs band on EMIT RGB; marker is optional (row, col)."""
     with Dataset(l2w) as ds:
         geo = _geo(ds)
         date = getattr(ds, "isodate", "")[:10]
-        wave, key = _band(ds, "Rrs", 559)
+        wave, key = rrs_preview_band(ds, wavelength)
         rrs = _values(ds[key])
     good = np.isfinite(rrs) & (rrs > 0)
     if not good.any():
-        raise ValueError("No positive finite green-band Rrs to plot.")
+        raise ValueError(f"No positive finite Rrs at {wave:g} nm to plot.")
     rrs = np.where(good, rrs, np.nan)
     low, high = np.percentile(rrs[good], (2, 98))
     if low == high:
@@ -178,7 +185,7 @@ def make_rrs_overlay(l2w, output_path, *, rgb_source=None, marker=None):
         row, col = marker
         marker = (row, col, geo[0][row, col], geo[1][row, col])
     return _draw(grid, background, rrs, output_path,
-                 f"Corrected green-band reflectance ({wave:g} nm)", r"Rrs (sr$^{-1}$)",
+                 f"Corrected Rrs ({wave:g} nm)", r"Rrs (sr$^{-1}$)",
                  (low, high), "viridis", 0.78, marker, f"  |  {date}" if date else "")
 
 

@@ -57,10 +57,8 @@ def download_scene(scene_name, *, data_dir=None):
     return rad
 
 
-def correct_scene(rad, *, settings=None, acolite=None, output_dir=None):
-    """Run the ACOLITE command line, show Rrs over RGB, and return the L2W file."""
-    from IPython.display import Image, display
-    from rgb_overlays import make_rrs_overlay
+def correct_scene(rad, *, settings=None, acolite=None, output_dir=None, show_preview=True):
+    """Run ACOLITE and return the L2W file, with an optional default preview."""
 
     if acolite is None and _in_colab():
         from colab_setup import install_acolite
@@ -77,19 +75,31 @@ def correct_scene(rad, *, settings=None, acolite=None, output_dir=None):
         command.extend(["--settings", str(Path(settings).expanduser().resolve())])
     subprocess.run(command, check=True)
     l2w = next(directory.glob("*_L2W.nc"))
-    display(Image(filename=str(make_rrs_overlay(l2w, run_dir / "rrs.png"))))
+    if show_preview:
+        plot_rrs_preview(l2w, output_path=run_dir / "rrs.png")
     return l2w
 
 
-def show_spectrum(l2w):
+def plot_rrs_preview(l2w, *, wavelength=559, output_path=None):
+    """Plot the nearest native band from an existing L2W file over TOA RGB."""
+    from IPython.display import Image, display
+    from rgb_overlays import make_rrs_overlay
+
+    output_path = output_path or Path(l2w).parent / f"rrs_preview_{wavelength:g}nm.png"
+    path = make_rrs_overlay(l2w, output_path, wavelength=wavelength)
+    display(Image(filename=str(path)))
+    return path
+
+
+def show_spectrum(l2w, *, wavelength=559):
     """Display the click-to-spectrum viewer for the current notebook runtime."""
     from IPython.display import display
     from rrs_explorer import colab_rrs_spectrum_map, rrs_spectrum_map
 
     if _in_colab():
-        colab_rrs_spectrum_map(l2w)
+        colab_rrs_spectrum_map(l2w, wavelength=wavelength)
     else:
-        display(rrs_spectrum_map(l2w))
+        display(rrs_spectrum_map(l2w, wavelength=wavelength))
 
 
 def map_water_quality(l2w, *, output_dir=None):

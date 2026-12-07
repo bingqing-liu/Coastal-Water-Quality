@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image as PILImage
 from scipy.spatial import cKDTree
 
-from rgb_overlays import rgb_on_l2w
+from rgb_overlays import rgb_on_l2w, rrs_preview_band
 
 
 _EARTH_RADIUS_M = 6_371_008.8
@@ -33,7 +33,7 @@ def _xyz(lat, lon):
 
 
 class _Scene:
-    def __init__(self, path):
+    def __init__(self, path, wavelength=559):
         self.path = path
         with Dataset(path) as ds:
             self.lat = _float_array(ds["lat"][:])
@@ -48,8 +48,10 @@ class _Scene:
             self.wavelengths, self.variables = zip(*sorted(bands))
             self.green_nm, green = min(bands, key=lambda band: abs(band[0] - 559))
             self.green = _float_array(ds[green][:])
+            self.preview_nm, preview = rrs_preview_band(ds, wavelength)
+            self.preview = self.green if preview == green else _float_array(ds[preview][:])
 
-        if self.lat.ndim != 2 or self.lat.shape != self.lon.shape or self.lat.shape != self.green.shape:
+        if self.lat.ndim != 2 or self.lat.shape != self.lon.shape or any(self.lat.shape != field.shape for field in (self.green, self.preview)):
             raise ValueError("Expected 2-D lat, lon, and Rrs on the same native grid.")
         self.geo = np.isfinite(self.lat) & np.isfinite(self.lon) & (abs(self.lat) <= 90)
         self.valid = self.geo & np.isfinite(self.green) & (self.green > 0)
@@ -87,9 +89,12 @@ class _Scene:
         xx, yy = np.meshgrid(np.linspace(west, east, 640), lat_grid)
         d, index = self.tree.query(_xyz(yy.ravel(), xx.ravel()), workers=-1)
         pixels = self.flat[index].reshape(xx.shape)
-        shown = self.green.ravel()[pixels]
-        valid = self.valid.ravel()[pixels] & (d.reshape(xx.shape) * _EARTH_RADIUS_M <= max_distance_m)
-        low, high = np.percentile(self.green[self.valid], [2, 98])
+        shown = self.preview.ravel()[pixels]
+        preview_valid = self.valid & np.isfinite(self.preview) & (self.preview > 0)
+        if not preview_valid.any():
+            raise ValueError(f"No positive finite Rrs at {self.preview_nm:g} nm to plot.")
+        valid = preview_valid.ravel()[pixels] & (d.reshape(xx.shape) * _EARTH_RADIUS_M <= max_distance_m)
+        low, high = np.percentile(self.preview[preview_valid], [2, 98])
         scale = (shown - low) / (high - low) if high > low else np.full_like(shown, 0.5)
         rgba = rgb_on_l2w(self.path).reshape(-1, 4)[pixels].copy()
         in_scene = d.reshape(xx.shape) * _EARTH_RADIUS_M <= max_distance_m
@@ -145,9 +150,9 @@ class _SpectrumClicks:
         return status, buffer.getvalue(), loc
 
 
-def rrs_spectrum_map(l2w, *, max_distance_m=130):
+def rrs_spectrum_map(l2w, *, wavelength=559, max_distance_m=130):
     """Return a HyperCoast widget for JupyterLab, using native ACOLITE spectra."""
-    scene = _Scene(l2w)
+    scene = _Scene(l2w, wavelength=wavelength)
     uri, bounds, low, high = scene.overlay_data(max_distance_m)
     (south, west), (north, east) = bounds
     center = ((south + north) / 2, (west + east) / 2)
@@ -155,11 +160,11 @@ def rrs_spectrum_map(l2w, *, max_distance_m=130):
     zoom = int(np.clip(np.floor(np.log2(400 / span)), 1, 15))
     m = hypercoast.Map(center=center, zoom=zoom)
     m.layout = Layout(width="100%", height="370px")
-    m.add_layer(ImageOverlay(url=uri, bounds=bounds, name=f"ACOLITE L2W Rrs at {scene.green_nm:g} nm"))
+    m.add_layer(ImageOverlay(url=uri, bounds=bounds, name=f"ACOLITE L2W Rrs at {scene.preview_nm:g} nm"))
     pin = CircleMarker(location=center, radius=7, color="#c45a24", fill_opacity=0.35)
     bar = HTML(f'<div style="height:8px;background:linear-gradient(90deg,#440154,#3b528b,'
                f'#21918c,#5ec962,#fde725)"></div><div style="display:flex;justify-content:space-between">'
-               f'<span>{low:.3g}</span><span>Rrs at {scene.green_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span></div>')
+               f'<span>{low:.3g}</span><span>Rrs at {scene.preview_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span></div>')
     status = HTML("Click a colored water pixel.")
     plot = Image(format="png", layout=Layout(width="100%"))
     request = _SpectrumClicks(scene, max_distance_m)
@@ -183,14 +188,14 @@ def rrs_spectrum_map(l2w, *, max_distance_m=130):
                 layout=Layout(flex_flow="row wrap", width="100%"))
 
 
-def colab_rrs_spectrum_map(l2w, *, max_distance_m=130):
+def colab_rrs_spectrum_map(l2w, *, wavelength=559, max_distance_m=130):
     """Render click-to-spectrum in a Colab output, without a custom widget extension."""
     from google.colab import output
     from IPython.display import HTML as DisplayHTML, JSON, display
     from uuid import uuid4
     import json
 
-    scene = _Scene(l2w)
+    scene = _Scene(l2w, wavelength=wavelength)
     uri, bounds, low, high = scene.overlay_data(max_distance_m)
     request = _SpectrumClicks(scene, max_distance_m)
     name = "cwq.spectrum_" + uuid4().hex
@@ -219,7 +224,7 @@ def colab_rrs_spectrum_map(l2w, *, max_distance_m=130):
         </div>
         <div style="height:8px;margin-top:9px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725);"></div>
         <div style="display:flex;justify-content:space-between;">
-          <span>{low:.3g}</span><span>Rrs at {scene.green_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span>
+          <span>{low:.3g}</span><span>Rrs at {scene.preview_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span>
         </div>
       </div>
       <div style="flex:1 1 330px;min-width:0;">

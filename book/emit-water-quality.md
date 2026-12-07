@@ -44,7 +44,7 @@ sys.path.insert(0, str(root / "emit" / "workflow"))
 import hypercoast
 from emit_tutorial import (
     scene_paths, needs_download, require_match, verify_scene_pair,
-    correct_scene, show_spectrum, map_water_quality,
+    correct_scene, plot_rrs_preview, show_spectrum, map_water_quality,
 )
 print("Setup complete.")
 ```
@@ -92,9 +92,16 @@ Run the Python cell below; there is no need to run the shell command separately.
 
 ```python
 settings = root / "emit/acolite_settings.txt"
-l2w = correct_scene(rad, settings=settings)
+l2w = correct_scene(rad, settings=settings, show_preview=False)
 print("L2W:", l2w)
 print("Run settings:", l2w.with_name("run_settings.txt"))
+```
+
+**Choose a preview wavelength.** We start at 559 nm because the green band makes the bay-to-offshore contrast easy to see in this scene, not because it is the best band for every water type. Set `preview_nm` to 440 (blue), 550 (green), 665 (red), or another wavelength from 400 to 900 nm. The plot uses the nearest available native L2W band and labels its actual wavelength; for example, 550 nm selects 552 nm in this scene. Rerun only this cell to change the map, not ACOLITE. The map shows positive, finite values in the selected band. This choice does not change the L2W data, the spectrum's wavelength range, or the model inputs.
+
+```python
+preview_nm = 559  # Try 440, 550, or 665 nm
+_ = plot_rrs_preview(l2w, wavelength=preview_nm)
 ```
 
 ![Corrected ACOLITE L2W green-band Rrs map](../assets/emit-tutorial-20241006/step-3-corrected-rrs.png)
@@ -103,10 +110,10 @@ print("Run settings:", l2w.with_name("run_settings.txt"))
 
 ## 3. Click a water pixel to inspect its Rrs spectrum
 
-In Colab or JupyterLab, click a colored water pixel to see its native, unsmoothed Rrs spectrum (400–900 nm, sr⁻¹). Click again to compare with the previous pixel (dashed line). The webpage shows a static example.
+In Colab or JupyterLab, click a colored water pixel to see its native, unsmoothed Rrs spectrum (400–900 nm, sr⁻¹). Click again to compare with the previous pixel (dashed line). The webpage shows a static example. The map uses the preview band you selected above; clicking still plots the full available spectrum from 400 to 900 nm.
 
 ```python
-show_spectrum(l2w)
+show_spectrum(l2w, wavelength=preview_nm)
 ```
 
 ![Observed ACOLITE Rrs spectrum](../assets/emit-tutorial-20241006/step-4-rrs-spectrum.png)
