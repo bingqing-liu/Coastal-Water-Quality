@@ -4,6 +4,7 @@
 format: jb-book
 root: index
 chapters:
+  - file: book/emit-sample
   - file: book/emit-water-quality
 
 # Or you organize the TOC by parts

@@ -6,6 +6,8 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 ## EMIT Quick Start
 
+**New to the workflow? [Try the small L2W sample](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-sample.html).** No Earthdata login or ACOLITE installation is needed for the sample. The steps below are for running your own imagery.
+
 The public release includes pretrained models and the fitted scalers needed for inference. No training code or training data is included.
 
 1. From the repository root, use a Python 3.11 environment and install the **inference** dependencies:
