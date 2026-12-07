@@ -97,11 +97,3 @@ Use the `*_L2W.nc` output from ACOLITE, not NASA's EMIT Level-2A surface reflect
 The individual functions return an `xarray.DataArray` with units and 2-D latitude/longitude coordinates on the native EMIT swath. The combined function returns an `xarray.Dataset` with `chla`, `tss`, and `acdom`. Pass `output_dir="new-output-folder"` to the combined function to save NetCDF and NumPy files; the folder must not already exist.
 
 For the complete workflow, including scene download, atmospheric correction, and RGB overlays, see the [step-by-step EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).
-
-## Citation
-
-For the scientific background on EMIT, PACE-OCI, and Sentinel-2 MSI applications to aquatic ecosystem monitoring, cite the relevant study:
-
-- **EMIT:** Li, J., Liu, B., Bai, X., D’Sa, E. J., Yuan, X., Martins, V. S., Grunert, B. K., & Luis, K. (2026). NASA’s EMIT hyperspectral observations of phytoplankton ecology in estuarine waters. *International Journal of Applied Earth Observation and Geoinformation, 151*, 105392. [10.1016/j.jag.2026.105392](https://doi.org/10.1016/j.jag.2026.105392)
-- **PACE-OCI:** Bai, X., Liu, B., Li, J., Xiong, Y., D’Sa, E. J., Baustian, M. M., Zhang, X., Grunert, B. K., Emeghiebo, C. O., Glasspie, C., & Yuan, X. (2026). Hyperspectral retrieval of phytoplankton absorption and community composition from NASA’s PACE-OCI in estuarine–coastal waters using a hybrid framework combining mixture-of-experts and variational autoencoder. *Remote Sensing of Environment, 337*, 115327. [10.1016/j.rse.2026.115327](https://doi.org/10.1016/j.rse.2026.115327)
-- **Sentinel-2 MSI and PACE-OCI:** Shrestha, S., Liu, B., Li, J., Huang, W., Baustian, M. M., D’Sa, E. J., Bargu, S., Messina, F., Georgiou, I. Y., Kumar, A., Freeman, A., & Mize, S. (2026). Phytoplankton biomass dynamics in wet (2019) and dry (2023) years in Lake Pontchartrain estuary, Louisiana from Sentinel 2-MSI and PACE-OCI observations. *Science of the Total Environment, 1011*, 181126. [10.1016/j.scitotenv.2025.181126](https://doi.org/10.1016/j.scitotenv.2025.181126)
