@@ -41,7 +41,11 @@ elif root.name == "book":
     root = root.parent
 
 sys.path.insert(0, str(root / "emit" / "workflow"))
-from emit_tutorial import download_scene, correct_scene, show_spectrum, map_water_quality
+import hypercoast
+from emit_tutorial import (
+    scene_paths, needs_download, require_match, verify_scene_pair,
+    correct_scene, show_spectrum, map_water_quality,
+)
 print("Setup complete.")
 ```
 ````
@@ -50,11 +54,16 @@ print("Setup complete.")
 
 ## 1. Download an EMIT scene
 
-Change the scene name to use a different Level-1B granule. HyperCoast downloads the paired RAD and OBS files from NASA Earthdata.
+Set the Level-1B granule name. HyperCoast searches NASA Earthdata and downloads the matching radiance (RAD) and observation geometry (OBS) files. If both are already on disk, this cell reuses them.
 
 ```python
 scene_name = "EMIT_L1B_RAD_001_20241006T151732_2428010_015"
-rad = download_scene(scene_name)
+rad, obs = scene_paths(scene_name)
+if needs_download(rad, obs):
+    hypercoast.nasa_earth_login(persist=False)
+    granules = hypercoast.search_emit(short_name="EMITL1BRAD", granule_name=scene_name, count=1)
+    hypercoast.download_emit(require_match(granules, scene_name), out_dir=str(rad.parent))
+verify_scene_pair(rad, obs)
 ```
 
 ![Uncorrected EMIT RGB browse image](../assets/emit-tutorial-20241006/step-2-toa-rgb.png)
@@ -63,10 +72,14 @@ rad = download_scene(scene_name)
 
 ## 2. Correct the scene with ACOLITE
 
-This runs ACOLITE from the command line (no GUI) and displays Rrs over the original RGB. For a local install, use `correct_scene(rad, acolite="/path/to/acolite")` if ACOLITE isn't on your PATH.
+The [ACOLITE settings](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/emit/acolite_settings.txt) request all available Rrs bands and apply quality masks. The command-line run writes a Level-2 Water NetCDF file and displays the green-band Rrs over EMIT RGB.
+
+In Colab the executable installs automatically. Locally, add the keyword <code>acolite="/path/to/acolite"</code> to the call below if ACOLITE is not on your PATH.
 
 ```python
-l2w = correct_scene(rad)
+settings = root / "emit/acolite_settings.txt"
+l2w = correct_scene(rad, settings=settings)
+print(l2w.name)
 ```
 
 ![Corrected ACOLITE L2W green-band Rrs map](../assets/emit-tutorial-20241006/step-3-corrected-rrs.png)

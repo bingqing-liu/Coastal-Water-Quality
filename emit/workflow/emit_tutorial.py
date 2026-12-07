@@ -18,29 +18,46 @@ def _in_colab():
     return True
 
 
+def scene_paths(scene_name, *, data_dir=None):
+    """Resolve the two companion scene files and create their download directory."""
+    if not scene_name.startswith("EMIT_L1B_RAD_") or not scene_name.replace("_", "").isalnum():
+        raise ValueError("Enter an EMIT Level-1B RAD granule name without .nc.")
+    data_dir = Path(data_dir or _REPO / "emit-data").expanduser().resolve()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    return (data_dir / f"{scene_name}.nc",
+            data_dir / f"{scene_name.replace('_RAD_', '_OBS_', 1)}.nc")
+
+
+def needs_download(rad, obs):
+    return not (rad.is_file() and obs.is_file())
+
+
+def require_match(results, scene_name):
+    if not results:
+        raise ValueError(f"Scene not found: {scene_name}")
+    return results
+
+
+def verify_scene_pair(rad, obs):
+    if needs_download(rad, obs):
+        raise FileNotFoundError(f"Expected both RAD and OBS files in {rad.parent}")
+    print(f"Ready: {rad.name} and {obs.name}")
+
+
 def download_scene(scene_name, *, data_dir=None):
     """Download or reuse the paired EMIT Level-1B RAD and OBS files."""
     import hypercoast
 
-    if not scene_name.startswith("EMIT_L1B_RAD_") or not scene_name.replace("_", "").isalnum():
-        raise ValueError("Enter an EMIT Level-1B RAD granule name without .nc.")
-    data_dir = Path(data_dir or _REPO / "emit-data").expanduser().resolve()
-    rad = data_dir / f"{scene_name}.nc"
-    obs = data_dir / f"{scene_name.replace('_RAD_', '_OBS_', 1)}.nc"
-    if not (rad.is_file() and obs.is_file()):
+    rad, obs = scene_paths(scene_name, data_dir=data_dir)
+    if needs_download(rad, obs):
         hypercoast.nasa_earth_login(persist=False)
         scenes = hypercoast.search_emit(short_name="EMITL1BRAD", granule_name=scene_name, count=1)
-        if not scenes:
-            raise ValueError(f"Scene not found: {scene_name}")
-        data_dir.mkdir(parents=True, exist_ok=True)
-        hypercoast.download_emit(scenes, out_dir=str(data_dir))
-    if not (rad.is_file() and obs.is_file()):
-        raise FileNotFoundError(f"Expected both RAD and OBS files in {data_dir}")
-    print(f"Ready: {rad.name} and {obs.name}")
+        hypercoast.download_emit(require_match(scenes, scene_name), out_dir=str(rad.parent))
+    verify_scene_pair(rad, obs)
     return rad
 
 
-def correct_scene(rad, *, acolite=None, output_dir=None):
+def correct_scene(rad, *, settings=None, acolite=None, output_dir=None):
     """Run the ACOLITE command line, show Rrs over RGB, and return the L2W file."""
     from IPython.display import Image, display
     from rgb_overlays import make_rrs_overlay
@@ -54,11 +71,11 @@ def correct_scene(rad, *, acolite=None, output_dir=None):
         raise ValueError('Set the local executable with correct_scene(rad, acolite="/path/to/acolite").')
     run_dir = Path(output_dir or _REPO / "emit-output" / uuid4().hex[:8]).expanduser().resolve()
     directory = run_dir / "acolite"
-    subprocess.run(
-        [sys.executable, str(_REPO / "emit/preprocess.py"), str(Path(rad).expanduser().resolve()),
-         "--acolite", str(Path(acolite).expanduser().resolve()), "--output", str(directory)],
-        check=True,
-    )
+    command = [sys.executable, str(_REPO / "emit/preprocess.py"), str(Path(rad).expanduser().resolve()),
+               "--acolite", str(Path(acolite).expanduser().resolve()), "--output", str(directory)]
+    if settings is not None:
+        command.extend(["--settings", str(Path(settings).expanduser().resolve())])
+    subprocess.run(command, check=True)
     l2w = next(directory.glob("*_L2W.nc"))
     display(Image(filename=str(make_rrs_overlay(l2w, run_dir / "rrs.png"))))
     return l2w

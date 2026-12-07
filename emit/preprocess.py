@@ -10,6 +10,8 @@ def main():
     parser.add_argument("radiance", type=Path, help="EMIT L1B RAD NetCDF file")
     parser.add_argument("--acolite", type=Path, required=True, help="ACOLITE executable")
     parser.add_argument("--output", type=Path, required=True, help="New output directory")
+    parser.add_argument("--settings", type=Path, default=Path(__file__).with_name("acolite_settings.txt"),
+                        help="ACOLITE settings template (default: repository aquatic template)")
     args = parser.parse_args()
     rad = args.radiance.resolve()
     executable = args.acolite.resolve()
@@ -23,7 +25,9 @@ def main():
         parser.error("--acolite must point to the executable, not its directory")
     if out.exists():
         parser.error("--output must be a new directory to avoid replacing earlier results")
-    template = Path(__file__).with_name("acolite_settings.txt").read_text(encoding="utf-8")
+    if not args.settings.is_file():
+        parser.error(f"Settings template not found: {args.settings}")
+    template = args.settings.read_text(encoding="utf-8")
     out.mkdir(parents=True)
     settings = out / "run_settings.txt"
     settings.write_text(f"inputfile={rad}\noutput={out}\n{template}", encoding="utf-8")
