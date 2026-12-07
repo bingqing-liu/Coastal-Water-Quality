@@ -1,15 +1,50 @@
 # Coastal Water Quality
 
-## Satellite remote sensing for coastal water quality
+## AI-Enabled Hyperspectral and Multispectral Remote Sensing for Aquatic Ecosystems
 
-Coastal Water Quality is a research website for studying coastal and estuarine waters with **EMIT, PACE, and Sentinel** satellite observations. It brings together satellite data, water-quality retrieval methods, and practical workflows for mapping chlorophyll-a, total suspended solids, and colored dissolved organic matter absorption.
+Coastal Water Quality integrates satellite remote sensing, aquatic optics, field-based bio-optical measurements, and artificial intelligence (AI) to monitor water quality and characterize aquatic ecosystems across inland, estuarine, and coastal waters. We develop transferable algorithms using NASA’s hyperspectral EMIT and PACE observations and multispectral Sentinel-2 MSI observations.
 
-### Explore the satellite missions
+[Start with the step-by-step EMIT guide](book/emit-water-quality.md) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
 
-- **EMIT:** Hyperspectral imagery for detailed coastal and estuarine water-quality mapping. The runnable EMIT workflow is available now.
-- **PACE:** Ocean-color observations for studying water quality and aquatic ecosystems across regions.
-- **Sentinel:** Satellite observations for tracking spatial patterns and changes in coastal waters; Sentinel-2 is especially useful for mapping nearshore detail.
+## Research Scope
 
-### Start with EMIT
+We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plankton, Aerosol, Cloud, ocean Ecosystem)**, and **Sentinel-2 MSI (MultiSpectral Instrument)** to link satellite observations to aquatic ecosystem processes across spatial and temporal scales. Our retrieval targets include:
 
-[Open the step-by-step EMIT guide](book/emit-water-quality.md) to download a scene, run atmospheric correction, and use the pretrained models to make maps. The [inference code and model files](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow) are on GitHub.
+- **Chlorophyll-a (Chl-a):** A proxy for phytoplankton biomass.
+- **Total suspended solids (TSS):** The concentration of suspended particulate matter.
+- **Colored dissolved organic matter absorption (aCDOM):** Light absorption by colored dissolved organic matter, retrieved at 440 nm in the current EMIT workflow.
+- **Phycocyanin (PC):** A pigment-based indicator of cyanobacteria. PC is part of the research scope and is not an output of the current release.
+
+## Current Implementation and Upcoming Releases
+
+### EMIT: Available Now
+
+The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDOM(440) in optically complex waters. This work is part of the **NASA EMIT Science Team effort**, supported by NASA Grant **80NSSC24K0865**, and advances aquatic applications of spaceborne imaging spectroscopy.
+
+Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
+
+### PACE: Coming Soon
+
+PACE-based water-quality retrieval workflows are planned for release as part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
+
+Mission website: [NASA PACE](https://pace.oceansciences.org/)
+
+### Sentinel-2 MSI: Coming Soon
+
+Sentinel-2 MSI water-quality retrieval algorithms have been developed and are planned for release in this repository. They extend the framework to multispectral imagery and support cross-mission applications.
+
+Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
+
+## Research Objectives
+
+- Advance AI-enabled hyperspectral and multispectral water-quality retrievals.
+- Develop globally applicable, transferable bio-optical algorithms.
+- Combine the complementary spatial and spectral capabilities of different missions.
+- Support long-term water-quality monitoring and aquatic ecosystem assessment.
+- Promote open science through accessible algorithms, reproducible workflows, and satellite-derived products.
+
+## Acknowledgments
+
+We thank the NASA EMIT and PACE Science Teams, our research collaborators, and the satellite mission teams that provide open-access Earth observation data.
+
+This project is maintained by the **HyperCoast Lab at Florida State University (FSU)**. Visit the [HyperCoast Lab website](https://bingqingliu.com).
