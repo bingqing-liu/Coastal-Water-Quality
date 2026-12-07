@@ -34,6 +34,10 @@ print("Repository:", root)
 print("This run will write to:", run_dir)
 ```
 
+![Python 3.11, ACOLITE for Level 1B, and Earthdata Login for downloads](../assets/emit-tutorial-20241006/step-1-setup.png)
+
+*Setup checklist. With an existing compatible L2W file, you can skip ACOLITE and Earthdata Login.*
+
 (select-a-scene-and-run)=
 
 ## 2. Select a scene and run
@@ -73,6 +77,10 @@ else:
     print("Reusing:", existing_l2w)
 ```
 
+![EMIT top-of-atmosphere RGB quicklook of coastal Texas](../assets/emit-tutorial-20241006/step-2-toa-rgb.png)
+
+*October 6, 2024 scene before atmospheric correction, shown as an EMIT top-of-atmosphere RGB preview.*
+
 ## 3. Apply ACOLITE atmospheric correction
 
 ACOLITE converts at-sensor radiance into aquatic remote-sensing reflectance (Rrs, sr⁻¹). The published template uses Dark Spectrum Fitting, a nominal 1600 nm brightness mask at 0.10 (actual band 1603 nm for this scene), and negative-reflectance screening over 420–730 nm. These settings are not necessarily optimal for every scene. This step can take time.
@@ -100,6 +108,10 @@ if not l2w.is_file():
     raise FileNotFoundError(l2w)
 print(l2w.name)
 ```
+
+![Map of corrected green-band aquatic remote-sensing reflectance](../assets/emit-tutorial-20241006/step-3-corrected-rrs.png)
+
+*ACOLITE L2W green-band Rrs. Blank areas have no valid retrieval for this band; the ring marks the spectrum plotted next. The map display clips at the 2nd and 98th percentiles.*
 
 ## 4. Inspect the corrected Rrs
 
@@ -139,6 +151,10 @@ plt.tight_layout()
 plt.show()
 ```
 
+![Unsmoothed 420–730 nm reflectance spectrum at the tutorial pixel](../assets/emit-tutorial-20241006/step-4-rrs-spectrum.png)
+
+*The tutorial cell selects this same valid pixel. Each dot is a native L2W band; the lines connect the dots without smoothing.*
+
 ## 5. Run pretrained water-quality inference
 
 Pass the checked L2W file to the published inference workflow. It uses the released weights and fitted scalers to estimate **Chl-a**, **TSS**, and **aCDOM(440)**. It does not train a model. The output folder must be new; if rerunning this cell, make a new run folder.
@@ -155,6 +171,10 @@ for name in ("predictions.nc", "predictions.npz", "chla.png", "tss.png", "acdom.
     print(f"{p.name}: {p.stat().st_size:,} bytes")
 ```
 
+![Valid pixel count for each of the three EMIT water-quality products](../assets/emit-tutorial-20241006/step-5-inference-output.png)
+
+*This run saved all three retrievals and exported both NetCDF and NumPy outputs.*
+
 ## 6. Display and interpret the maps
 
 The three maps use the units shown on their color bars. The default display ranges are 0–30 mg m⁻³ for Chl-a, 0–30 g m⁻³ for TSS, and approximately 0.213–0.8 m⁻¹ for aCDOM(440). The display limits do not change the values saved in the NetCDF and NumPy files. NoData flags mark pixels without a valid retrieval; these are satellite estimates, not in situ measurements.
@@ -166,15 +186,13 @@ for name in ("chla.png", "tss.png", "acdom.png"):
     display(Image(filename=str(products / name)))
 ```
 
-### Example output: October 6, 2024
+**Example maps: coastal Texas, October 6, 2024**
 
-The three panels below are saved outputs from the pretrained inference workflow for the coastal Texas scene, not simulated illustrations.
+![Example EMIT chlorophyll-a map](../assets/emit-tutorial-20241006/chla.png)
 
-![Example EMIT map of Chlorophyll-a (Chl-a), coastal Texas, October 6, 2024](../assets/emit-tutorial-20241006/chla.png)
+![Example EMIT total suspended solids map](../assets/emit-tutorial-20241006/tss.png)
 
-![Example EMIT map of Total suspended solids (TSS), coastal Texas, October 6, 2024](../assets/emit-tutorial-20241006/tss.png)
-
-![Example EMIT map of CDOM absorption at 440 nm, coastal Texas, October 6, 2024](../assets/emit-tutorial-20241006/acdom.png)
+![Example EMIT aCDOM(440) map](../assets/emit-tutorial-20241006/acdom.png)
 
 ## One-command alternative
 
