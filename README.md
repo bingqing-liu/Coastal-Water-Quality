@@ -73,6 +73,29 @@ The documentation website uses the open-source [Jupyter Book project](https://ju
 
 ## Python inference API
 
+### Use HyperCoast
+
+[HyperCoast v0.28.1](https://github.com/opengeos/HyperCoast/releases/tag/v0.28.1) introduced the EMIT prediction functions. Install HyperCoast and the Coastal Water Quality inference package, which supplies the pretrained models:
+
+```bash
+python -m pip install "hypercoast>=0.28.1" "git+https://github.com/bingqing-liu/Coastal-Water-Quality.git"
+```
+
+```python
+import hypercoast
+
+l2w = "scene_L2W.nc"
+chla = hypercoast.predict_emit_chla(l2w)
+tss = hypercoast.predict_emit_tss(l2w)
+acdom = hypercoast.predict_emit_acdom(l2w)
+# Or return all three together as an xarray.Dataset:
+products = hypercoast.predict_emit_water_quality(l2w)
+```
+
+Use the `*_L2W.nc` output from ACOLITE, not NASA's EMIT Level-2A surface reflectance. HyperCoast calls the pretrained models; it does not perform atmospheric correction during inference.
+
+### Use the standalone inference package
+
 If you already have an **ACOLITE EMIT Level-2 Water NetCDF** (`*_L2W.nc`), install the inference package from this repository:
 
 ```bash
