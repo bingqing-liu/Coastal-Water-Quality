@@ -100,6 +100,8 @@ For the complete workflow, including scene download, atmospheric correction, and
 
 ## Citation
 
-For the scientific background on EMIT-based retrievals of chlorophyll-a and phytoplankton absorption in estuarine waters, cite:
+For the scientific background on EMIT, PACE-OCI, and Sentinel-2 MSI applications to aquatic ecosystem monitoring, cite the relevant study:
 
-Li, J., Liu, B., Bai, X., D’Sa, E. J., Yuan, X., Martins, V. S., Grunert, B. K., & Luis, K. (2026). NASA’s EMIT hyperspectral observations of phytoplankton ecology in estuarine waters. *International Journal of Applied Earth Observation and Geoinformation, 151*, 105392. [10.1016/j.jag.2026.105392](https://doi.org/10.1016/j.jag.2026.105392)
+- **EMIT:** Li, J., Liu, B., Bai, X., D’Sa, E. J., Yuan, X., Martins, V. S., Grunert, B. K., & Luis, K. (2026). NASA’s EMIT hyperspectral observations of phytoplankton ecology in estuarine waters. *International Journal of Applied Earth Observation and Geoinformation, 151*, 105392. [10.1016/j.jag.2026.105392](https://doi.org/10.1016/j.jag.2026.105392)
+- **PACE-OCI:** Bai, X., Liu, B., Li, J., Xiong, Y., D’Sa, E. J., Baustian, M. M., Zhang, X., Grunert, B. K., Emeghiebo, C. O., Glasspie, C., & Yuan, X. (2026). Hyperspectral retrieval of phytoplankton absorption and community composition from NASA’s PACE-OCI in estuarine–coastal waters using a hybrid framework combining mixture-of-experts and variational autoencoder. *Remote Sensing of Environment, 337*, 115327. [10.1016/j.rse.2026.115327](https://doi.org/10.1016/j.rse.2026.115327)
+- **Sentinel-2 MSI and PACE-OCI:** Shrestha, S., Liu, B., Li, J., Huang, W., Baustian, M. M., D’Sa, E. J., Bargu, S., Messina, F., Georgiou, I. Y., Kumar, A., Freeman, A., & Mize, S. (2026). Phytoplankton biomass dynamics in wet (2019) and dry (2023) years in Lake Pontchartrain estuary, Louisiana from Sentinel 2-MSI and PACE-OCI observations. *Science of the Total Environment, 1011*, 181126. [10.1016/j.scitotenv.2025.181126](https://doi.org/10.1016/j.scitotenv.2025.181126)
