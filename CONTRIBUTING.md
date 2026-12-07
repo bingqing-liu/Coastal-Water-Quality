@@ -25,9 +25,7 @@ and "help wanted" is open to whoever wants to implement it.
 
 ## Write Documentation
 
-Jupyter Book Demo could always use more documentation, whether as part of the
-official Jupyter Book Demo docs, in docstrings, or even on the web in blog posts,
-articles, and such.
+Improvements to the EMIT user guide and the research website are welcome.
 
 ## Submit Feedback
 
@@ -42,15 +40,28 @@ If you are proposing a feature:
 
 ## Get Started
 
-Ready to contribute? Here's how to set up `Jupyter Book Demo` for local development.
+Ready to contribute? Here's how to set up Coastal Water Quality for local development.
 
 1. Fork the repo on GitHub.
 2. Clone your fork locally.
-3. Install your local copy into a virtualenv, e.g., using `conda`.
+3. Create a separate Python environment. Use the website setup below for documentation changes or the [EMIT Quick Start](README.md#emit-quick-start) for inference changes.
 4. Create a branch for local development and make changes locally.
 5. Commit your changes and push your branch to GitHub.
 6. Submit a pull request through the GitHub website.
 
+## Build the website locally
+
+From the repository root, install the Jupyter Book dependencies in a separate Python environment, then build the site:
+
+```sh
+python -m pip install -r requirements.txt
+jupyter-book build .
+```
+
+Open `_build/html/index.html` to preview it.
+
+These commands build the documentation site only. To run the models, follow the [EMIT Quick Start](README.md#emit-quick-start).
+
 ## Code of Conduct
 
-Please note that the Jupyter Book Demo project is released with a [Contributor Code of Conduct](CONDUCT.md). By contributing to this project you agree to abide by its terms.
+Please note that the Coastal Water Quality project is released with a [Contributor Code of Conduct](CONDUCT.md). By contributing to this project you agree to abide by its terms.
