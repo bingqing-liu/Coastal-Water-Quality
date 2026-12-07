@@ -6,7 +6,9 @@ Enter an EMIT **Level-1B scene name**, download it with HyperCoast, correct it w
 
 **In Colab:** Click **Open in Colab**, connect a runtime, run **Setup** once, then run Steps 1–4 in order. Colab installs ACOLITE automatically. Have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready for the scene download. A full scene download and atmospheric correction take time.
 
-**In local JupyterLab:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From its root, install the Python 3.11 dependencies with `python -m pip install jupyterlab hypercoast -r emit/workflow/requirements.txt`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0), then open this notebook and set the executable path in Step 2. The workflow uses pretrained models; it does not train them.
+**In local JupyterLab:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From its root, install the Python 3.11 dependencies with `python -m pip install jupyterlab "git+https://github.com/bingqing-liu/HyperCoast.git@f222ec40ee8dda1555484892b05ae4e9673c9746" -r emit/workflow/requirements.txt .`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0), then open this notebook and set the executable path in Step 2. The workflow uses pretrained models; it does not train them.
+
+This tutorial pins the [HyperCoast integration branch](https://github.com/bingqing-liu/HyperCoast/tree/emit-water-quality-api) until these functions are available in upstream HyperCoast. Setup installs it and the Coastal Water Quality inference package in Colab.
 
 {download}`Download the Jupyter notebook (.ipynb) <emit-water-quality.ipynb>`
 
@@ -33,8 +35,9 @@ if in_colab:
             check=True,
         )
     subprocess.run(
-        [sys.executable, "-m", "pip", "install", "-q", "hypercoast",
-         "-r", str(root / "emit/workflow/requirements.txt")],
+        [sys.executable, "-m", "pip", "install", "-q",
+         "git+https://github.com/bingqing-liu/HyperCoast.git@f222ec40ee8dda1555484892b05ae4e9673c9746",
+         "-r", str(root / "emit/workflow/requirements.txt"), str(root)],
         check=True,
     )
 elif root.name == "book":
@@ -44,7 +47,7 @@ sys.path.insert(0, str(root / "emit" / "workflow"))
 import hypercoast
 from emit_tutorial import (
     scene_paths, needs_download, require_match, verify_scene_pair,
-    correct_scene, plot_rrs_preview, show_spectrum, map_water_quality,
+    correct_scene, plot_rrs_preview, show_spectrum, show_product_overlay,
 )
 print("Setup complete.")
 ```
@@ -122,15 +125,36 @@ show_spectrum(l2w, wavelength=preview_nm)
 
 ## 4. Produce the water-quality maps
 
-Run the pretrained model to map Chl-a, TSS, and aCDOM over EMIT RGB. The output folder includes the maps and geolocated predictions.
+Each cell calls a different HyperCoast function, so you can run any one product independently. The models use the corrected L2W Rrs spectra; the original EMIT RGB is only the map background. Each prediction is saved as NetCDF and NumPy in its product folder, and the map is saved as a PNG. Choose a fresh output folder name if you rerun inference.
 
 ```python
-products = map_water_quality(l2w)
+water_quality_dir = l2w.parent / "water-quality"
+```
+
+### Chlorophyll-a
+
+```python
+chla = hypercoast.predict_emit_chla(l2w, output_dir=water_quality_dir / "chla")
+show_product_overlay(l2w, chla, output_dir=water_quality_dir)
 ```
 
 ![Chlorophyll-a map](../assets/emit-tutorial-20241006/chla.png)
 
+### Total suspended solids
+
+```python
+tss = hypercoast.predict_emit_tss(l2w, output_dir=water_quality_dir / "tss")
+show_product_overlay(l2w, tss, output_dir=water_quality_dir)
+```
+
 ![Total suspended solids map](../assets/emit-tutorial-20241006/tss.png)
+
+### CDOM absorption at 440 nm
+
+```python
+acdom = hypercoast.predict_emit_acdom(l2w, output_dir=water_quality_dir / "acdom")
+show_product_overlay(l2w, acdom, output_dir=water_quality_dir)
+```
 
 ![CDOM absorption at 440 nm map](../assets/emit-tutorial-20241006/acdom.png)
 

@@ -102,6 +102,15 @@ def show_spectrum(l2w, *, wavelength=559):
         display(rrs_spectrum_map(l2w, wavelength=wavelength))
 
 
+def show_product_overlay(l2w, prediction, *, output_dir):
+    """Display one HyperCoast water-quality result on the matching RGB."""
+    from IPython.display import Image, display
+    from rgb_overlays import make_product_overlay
+
+    path = make_product_overlay(l2w, prediction, output_dir)
+    display(Image(filename=str(path)))
+
+
 def map_water_quality(l2w, *, output_dir=None):
     """Run pretrained inference, display RGB overlays, and return the output folder."""
     from IPython.display import Image, display

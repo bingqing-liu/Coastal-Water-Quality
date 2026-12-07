@@ -189,6 +189,13 @@ def make_rrs_overlay(l2w, output_path, *, wavelength=559, rgb_source=None, marke
                  (low, high), "viridis", 0.78, marker, f"  |  {date}" if date else "")
 
 
+_PRODUCT_SPECS = (
+    ("chla", "Chlorophyll-a", r"Chl-a (mg m$^{-3}$)", (0, 30)),
+    ("tss", "Total suspended solids", r"TSS (g m$^{-3}$)", (0, 30)),
+    ("acdom", "CDOM absorption at 440 nm", r"aCDOM(440) (m$^{-1}$)", (0, 1)),
+)
+
+
 def make_product_overlays(l2w, predictions, output_dir, *, rgb_source=None):
     """Save Chl-a, TSS, and aCDOM PNG overlays from the workflow's predictions.npz."""
     with Dataset(l2w) as ds:
@@ -196,18 +203,32 @@ def make_product_overlays(l2w, predictions, output_dir, *, rgb_source=None):
         date = getattr(ds, "isodate", "")[:10]
     grid = _DisplayGrid(geo)
     background = grid.rectified(rgb_on_l2w(l2w, rgb_source), 0)
-    specs = (
-        ("chla", "Chlorophyll-a", r"Chl-a (mg m$^{-3}$)", (0, 30)),
-        ("tss", "Total suspended solids", r"TSS (g m$^{-3}$)", (0, 30)),
-        ("acdom", "CDOM absorption at 440 nm", r"aCDOM(440) (m$^{-1}$)", (0, 1)),
-    )
     paths = []
     with np.load(predictions, allow_pickle=False) as ds:
         _check_grid(geo, (ds["lat"], ds["lon"]), "Predictions")
-        for key, title, label, limits in specs:
+        for key, title, label, limits in _PRODUCT_SPECS:
             data = ds[key]
             if data.shape != geo[0].shape or not np.isfinite(data).any():
                 raise ValueError(f"No valid retrieval field on the native grid for {key}.")
             paths.append(_draw(grid, background, data, Path(output_dir) / f"{key}.png",
                                title, label, limits, "jet", 0.78, datestr=f"  |  {date}" if date else ""))
     return tuple(paths)
+
+def make_product_overlay(l2w, prediction, output_dir, *, rgb_source=None):
+    """Render one geolocated prediction DataArray over its same-scene EMIT RGB."""
+    key = prediction.name
+    spec = next((spec for spec in _PRODUCT_SPECS if spec[0] == key), None)
+    if spec is None:
+        raise ValueError(f"Unknown EMIT water-quality product: {key}")
+    _, title, label, limits = spec
+    with Dataset(l2w) as ds:
+        geo = _geo(ds)
+        date = getattr(ds, "isodate", "")[:10]
+    _check_grid(geo, (prediction["lat"].values, prediction["lon"].values), "Prediction")
+    data = prediction.values
+    if data.shape != geo[0].shape or not np.isfinite(data).any():
+        raise ValueError(f"No valid retrieval field on the native grid for {key}.")
+    grid = _DisplayGrid(geo)
+    background = grid.rectified(rgb_on_l2w(l2w, rgb_source), 0)
+    return _draw(grid, background, data, Path(output_dir) / f"{key}.png", title, label,
+                 limits, "jet", 0.78, datestr=f"  |  {date}" if date else "")
