@@ -52,6 +52,10 @@ PACE-based water-quality retrieval workflows are planned for release as part of 
 
 Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
+![PACE OCI chlorophyll-a map of the northern Gulf Coast with detailed coastal views](assets/pace-oci-chla-2025-01-16.png)
+
+**What this shows:** PACE OCI mapped chlorophyll-a, an indicator of phytoplankton biomass, along the northern Gulf Coast on January 16, 2025. The colors show satellite-estimated concentrations on a 0–30 mg m⁻³ scale.
+
 ### Sentinel-2 MSI: Coming Soon
 
 Sentinel-2 MSI water-quality retrieval algorithms have been developed and are planned for release in this repository. They extend the framework to multispectral imagery and support cross-mission applications.
