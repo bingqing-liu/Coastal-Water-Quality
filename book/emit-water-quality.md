@@ -160,15 +160,16 @@ show_product_overlay(l2w, acdom, output_dir=water_quality_dir)
 
 ## 5. Save the combined EMIT water-quality product
 
-After running all three cells in Step 4, merge the predictions into one NetCDF named for the **scene acquisition date** (UTC). It contains Chl-a (mg m⁻³), TSS (g m⁻³), and aCDOM(440) (m⁻¹), with latitude and longitude on the original EMIT swath. No new model run or regridding is needed.
+After running all three cells in Step 4, merge the predictions into one NetCDF named for the **scene acquisition date** (UTC) and the **full original EMIT Level-1B RAD filename**. The cell prints the source and export names so you can match the product to its original granule. It contains Chl-a (mg m⁻³), TSS (g m⁻³), and aCDOM(440) (m⁻¹), with latitude and longitude on the original EMIT swath. No new model run or regridding is needed.
 
 ```python
 import xarray as xr
 from export_products import save_emit_water_quality
 
 products = xr.merge([chla, tss, acdom], join="exact", compat="equals")
-product_file = save_emit_water_quality(l2w, products, output_dir=water_quality_dir)
-print(f"Saved: {product_file}")
+product_file = save_emit_water_quality(l2w, products, source_rad=rad, output_dir=water_quality_dir)
+print(f"Source EMIT RAD: {rad.name}")
+print(f"Saved product: {product_file}")
 ```
 
 To find other scenes by map or date, see the [HyperCoast EMIT workshop](https://hypercoast.org/workshops/emit/#search-for-emit-data). Select the Level-1B `EMITL1BRAD` collection for this workflow.
