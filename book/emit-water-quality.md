@@ -4,7 +4,7 @@
 
 Enter an EMIT **Level-1B scene name**, download it with HyperCoast, correct it with ACOLITE, inspect its Rrs spectrum, and map chlorophyll-a (Chl-a), total suspended solids (TSS), and CDOM absorption at 440 nm (aCDOM).
 
-**In Colab:** Click **Open in Colab**, connect a runtime, run **Setup** once, then run Steps 1–4 in order. Colab installs ACOLITE automatically. Have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready for the scene download. A full scene download and atmospheric correction take time.
+**In Colab:** Click **Open in Colab**, connect a runtime, run **Setup** once, then run Steps 1–5 in order. Colab installs ACOLITE automatically. Have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready for the scene download. A full scene download and atmospheric correction take time.
 
 **In local JupyterLab:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From its root, install the Python 3.11 dependencies with `python -m pip install jupyterlab "git+https://github.com/bingqing-liu/HyperCoast.git@f222ec40ee8dda1555484892b05ae4e9673c9746" -r emit/workflow/requirements.txt .`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0), then open this notebook and set the executable path in Step 2. The workflow uses pretrained models; it does not train them.
 
@@ -157,5 +157,18 @@ show_product_overlay(l2w, acdom, output_dir=water_quality_dir)
 ```
 
 ![CDOM absorption at 440 nm map](../assets/emit-tutorial-20241006/acdom.png)
+
+## 5. Save the combined EMIT water-quality product
+
+After running all three cells in Step 4, merge the predictions into one NetCDF named for the **scene acquisition date** (UTC). It contains Chl-a (mg m⁻³), TSS (g m⁻³), and aCDOM(440) (m⁻¹), with latitude and longitude on the original EMIT swath. No new model run or regridding is needed.
+
+```python
+import xarray as xr
+from export_products import save_emit_water_quality
+
+products = xr.merge([chla, tss, acdom], join="exact", compat="equals")
+product_file = save_emit_water_quality(l2w, products, output_dir=water_quality_dir)
+print(f"Saved: {product_file}")
+```
 
 To find other scenes by map or date, see the [HyperCoast EMIT workshop](https://hypercoast.org/workshops/emit/#search-for-emit-data). Select the Level-1B `EMITL1BRAD` collection for this workflow.
