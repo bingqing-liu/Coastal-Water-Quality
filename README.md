@@ -97,3 +97,9 @@ Use the `*_L2W.nc` output from ACOLITE, not NASA's EMIT Level-2A surface reflect
 The individual functions return an `xarray.DataArray` with units and 2-D latitude/longitude coordinates on the native EMIT swath. The combined function returns an `xarray.Dataset` with `chla`, `tss`, and `acdom`. Pass `output_dir="new-output-folder"` to the combined function to save NetCDF and NumPy files; the folder must not already exist.
 
 For the complete workflow, including scene download, atmospheric correction, and RGB overlays, see the [step-by-step EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).
+
+## Citation
+
+For the scientific background on EMIT-based retrievals of chlorophyll-a and phytoplankton absorption in estuarine waters, cite:
+
+Li, J., Liu, B., Bai, X., D’Sa, E. J., Yuan, X., Martins, V. S., Grunert, B. K., & Luis, K. (2026). NASA’s EMIT hyperspectral observations of phytoplankton ecology in estuarine waters. *International Journal of Applied Earth Observation and Geoinformation, 151*, 105392. [10.1016/j.jag.2026.105392](https://doi.org/10.1016/j.jag.2026.105392)
