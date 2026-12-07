@@ -2,7 +2,7 @@
 
 Enter an EMIT **Level-1B scene name**, download it with HyperCoast, correct it with ACOLITE, inspect its Rrs spectrum, and map chlorophyll-a (Chl-a), total suspended solids (TSS), and CDOM absorption at 440 nm (aCDOM).
 
-**Before you start:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From the repository root, install the Python 3.11 dependencies with `python -m pip install hypercoast -r emit/workflow/requirements.txt`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0) and have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready. Open the notebook in the repository or its `book/` directory. The workflow uses pretrained models; it does not train them.
+**Before you start:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From the repository root, install the Python 3.11 dependencies with `python -m pip install jupyterlab hypercoast -r emit/workflow/requirements.txt`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0) and have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready. Open the notebook in the repository or its `book/` directory. The workflow uses pretrained models; it does not train them.
 
 {download}`Download the Jupyter notebook (.ipynb) <emit-water-quality.ipynb>`
 
@@ -70,34 +70,23 @@ print(l2w.name)
 
 *Corrected Rrs at 559 nm for the example scene. The orange ring marks the pixel used below.*
 
-## 3. Look at the corrected Rrs spectrum
+## 3. Click a water pixel to inspect its Rrs spectrum
 
-Plot the native bands of one valid pixel near the center of the scene. The line connects the observations without smoothing; the units are sr⁻¹.
+Run this cell in JupyterLab. Click a colored water pixel on the HyperCoast map to plot its unsmoothed, native ACOLITE L2W spectrum (400–900 nm, sr⁻¹). Click a second pixel to compare it with the first (dashed line). A masked or off-scene click displays no data rather than jumping to a different pixel. On GitHub or this static webpage, see the example below; the interactive map needs a running notebook kernel.
 
 ```python
-import matplotlib.pyplot as plt
-from netCDF4 import Dataset
-import numpy as np
+from IPython.display import display
+import sys
 
-with Dataset(l2w) as ds:
-    bands = sorted((float(n[4:]), n) for n in ds.variables
-                   if n.startswith("Rrs_") and 420 <= float(n[4:]) <= 730)
-    green = min(bands, key=lambda b: abs(b[0] - 560))[1]
-    g = np.ma.filled(ds[green][:].astype("float32"), np.nan)
-    valid = np.argwhere(np.isfinite(g) & (g > 0))
-    row, col = valid[((valid - np.array(g.shape) / 2)**2).sum(axis=1).argmin()]
-    spectrum = [float(np.ma.filled(ds[n][row, col].astype("float32"), np.nan))
-                for _, n in bands]
+sys.path.insert(0, str(root / "emit" / "workflow"))
+from rrs_explorer import rrs_spectrum_map
 
-plt.plot([nm for nm, _ in bands], spectrum, "o-", markersize=3)
-plt.xlabel("Wavelength (nm)")
-plt.ylabel("Rrs (sr⁻¹)")
-plt.show()
+display(rrs_spectrum_map(l2w))
 ```
 
 ![Observed ACOLITE Rrs spectrum](../assets/emit-tutorial-20241006/step-4-rrs-spectrum.png)
 
-*Unsmoothed 420–730 nm Rrs from the orange-ring pixel.*
+*Static example: unsmoothed 420–730 nm Rrs from the orange-ring pixel in Step 2.*
 
 ## 4. Produce the water-quality maps
 
