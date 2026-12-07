@@ -12,16 +12,26 @@ src.add_argument("--granule", help="NASA EMIT granule ID without the .nc extensi
 src.add_argument("--rad", type=Path, help="Local RAD NetCDF; matching OBS must be adjacent")
 src.add_argument("--l2w", type=Path, help="Resume from an existing ACOLITE L2W for this template")
 parser.add_argument("--output", required=True, type=Path, help="New output folder")
+parser.add_argument("--products", nargs="+", choices=("chla", "tss", "acdom"),
+                    help="Optional product subset for --predictions-only")
+parser.add_argument("--predictions-only", action="store_true", help="Save NetCDF and NumPy products without plots")
 parser.add_argument("--model-dir", type=Path, default=Path(__file__).parent / "model")
 parser.add_argument("--acolite-dir", type=Path, help="Directory containing installed ACOLITE")
 args = parser.parse_args()
+if args.products and not args.predictions_only:
+    parser.error("--products requires --predictions-only")
+product_to_model = {"chla": "chla", "tss": "tss", "acdom": "acdom440"}
+keys = tuple(dict.fromkeys(args.products or product_to_model))
+model_keys = [product_to_model[key] for key in keys]
 out = args.output.resolve()
 modeldir = args.model_dir.resolve()
 if out.exists():
     parser.error("--output must be new")
-needed = [modeldir/"Chl-a"/"best_model_minloss.pth"]
-for name in ("TSS", "aCDOM440"):
-    needed += [modeldir/name/f for f in ("best_model_minloss.pth", "scaler.pt", "scalers_Rrs_real.pkl")]
+folders = {"chla": "Chl-a", "tss": "TSS", "acdom": "aCDOM440"}
+needed = [modeldir / folders[key] / "best_model_minloss.pth" for key in keys]
+for key in keys:
+    if key != "chla":
+        needed += [modeldir / folders[key] / f for f in ("scaler.pt", "scalers_Rrs_real.pkl")]
 for f in needed:
     if not f.is_file():
         parser.error(f"Missing trusted, compatible model artifact: {f}")
@@ -31,9 +41,10 @@ import numpy as np
 import netCDF4 as nc
 import torch
 import inference_runtime as ep
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+if not args.predictions_only:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
 out.mkdir(parents=True, exist_ok=False)
 if args.granule:
     import earthaccess
@@ -71,15 +82,22 @@ else:
                    check=True)
     l2 = next(intermediate.glob("*_L2W.nc"))
 torch.set_num_threads(4)
-models = ep.load_models(modeldir, torch.device("cpu"))
-keys = ("chla","tss","acdom")
+models = ep.load_models(modeldir, torch.device("cpu"), products=model_keys)
 def f(n,k): return np.ma.filled(n[k][:].astype(np.float32),np.nan)
 with nc.Dataset(l2) as n:
     lat,lon=f(n,"lat"),f(n,"lon")
     wave_names=[k for k in n.variables if k.startswith('Rrs_')]
+    if not wave_names:
+        raise ValueError("The input has no ACOLITE Rrs_* bands.")
     getbands=lambda w: min(wave_names,key=lambda k:abs(int(k.split('_')[1])-w))
+    if args.predictions_only:
+        required = sorted({band for key in model_keys for band in ep.PRODUCT_BANDS[key]})
+        missing = [f"Rrs_{band}" for band in required if f"Rrs_{band}" not in n.variables]
+        if missing:
+            raise ValueError("L2W is missing required EMIT model bands: " + ", ".join(missing))
+        getbands = lambda w: f"Rrs_{w}"
     arrays={}
-    for key,modelkey in zip(keys,('chla','tss','acdom440')):
+    for key,modelkey in zip(keys,model_keys):
         bands=list(dict.fromkeys(getbands(w) for w in ep.PRODUCT_BANDS[modelkey]))
         assert len(bands)==len(ep.PRODUCT_BANDS[modelkey])
         cfg=models[modelkey]; pred=np.full(lat.shape,np.nan,dtype=np.float32)
@@ -109,7 +127,11 @@ with nc.Dataset(l2) as n:
         arrays[key]=pred
 
 np.savez_compressed(out/"predictions.npz",lat=lat,lon=lon,**arrays)
-ep.save_products_to_nc({"latitude":lat,"longitude":lon,"chla":arrays["chla"],"tss":arrays["tss"],"acdom440":arrays["acdom"]},str(out/"predictions.nc"))
+maps = {product_to_model[key]: array for key, array in arrays.items()}
+ep.save_products_to_nc({"latitude": lat, "longitude": lon, **maps}, str(out/"predictions.nc"))
+if args.predictions_only:
+    sys.exit(0)
+
 labels = ("Chlorophyll-a (mg m$^{-3}$)", "Total suspended solids (g m$^{-3}$)", "CDOM absorption at 440 nm (m$^{-1}$)")
 clims = ((0,30),(0,30),(.21275,.8))
 for k,title,lim in zip(keys,labels,clims):

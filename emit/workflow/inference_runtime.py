@@ -29,35 +29,46 @@ def _build_model(input_dim, encoder_hidden_dims, decoder_hidden_dims, use_softpl
     """
     return MoE_VAE(input_dim=input_dim, output_dim=1, latent_dim=16, encoder_hidden_dims=encoder_hidden_dims, decoder_hidden_dims=decoder_hidden_dims, activation='leakyrelu', use_norm='layer', use_dropout=False, use_softplus_output=use_softplus_output, num_experts=4, k=2, noisy_gating=True).to(device)
 
-def load_models(model_dir, device):
+def load_models(model_dir, device, products=None):
     """Build the chl-a, TSS and aCDOM models and load their weights/scalers.
 
     Args:
         model_dir (str): Directory containing the ``Chl-a``, ``TSS`` and
             ``aCDOM440`` model subfolders.
         device (torch.device): Device to load the models onto.
+        products: Optional subset of model keys. Defaults to all three.
 
     Returns:
         dict: Mapping of product name to a dict with the loaded ``model`` and,
             for TSS/aCDOM, the ``scaler_Rrs`` and ``scaler_dict`` objects.
     """
-    chla_model = _build_model(input_dim=len(PRODUCT_BANDS['chla']), encoder_hidden_dims=[128, 64, 32], decoder_hidden_dims=[32, 64, 128], use_softplus_output=True, device=device)
-    chla_model.load_state_dict(torch.load(os.path.join(model_dir, 'Chl-a', 'best_model_minloss.pth'), map_location=device, weights_only=True))
-    tss_model = _build_model(input_dim=len(PRODUCT_BANDS['tss']), encoder_hidden_dims=[128, 64, 32], decoder_hidden_dims=[32, 64, 128], use_softplus_output=False, device=device)
-    tss_dir = os.path.join(model_dir, 'TSS')
-    tss_model.load_state_dict(torch.load(os.path.join(tss_dir, 'best_model_minloss.pth'), map_location=device, weights_only=True))
-    with open(os.path.join(tss_dir, 'scalers_Rrs_real.pkl'), 'rb') as f:
-        tss_scaler_Rrs = pickle.load(f)
-    tss_scaler_dict = torch.load(os.path.join(tss_dir, 'scaler.pt'), map_location='cpu', weights_only=False)
-    acdom_model = _build_model(input_dim=len(PRODUCT_BANDS['acdom440']), encoder_hidden_dims=[64, 32], decoder_hidden_dims=[32, 64], use_softplus_output=False, device=device)
-    acdom_dir = os.path.join(model_dir, 'aCDOM440')
-    acdom_model.load_state_dict(torch.load(os.path.join(acdom_dir, 'best_model_minloss.pth'), map_location=device, weights_only=True))
-    with open(os.path.join(acdom_dir, 'scalers_Rrs_real.pkl'), 'rb') as f:
-        acdom_scaler_Rrs = pickle.load(f)
-    acdom_scaler_dict = torch.load(os.path.join(acdom_dir, 'scaler.pt'), map_location='cpu', weights_only=False)
-    for mdl in (chla_model, tss_model, acdom_model):
-        mdl.eval()
-    return {'chla': {'model': chla_model}, 'tss': {'model': tss_model, 'scaler_Rrs': tss_scaler_Rrs, 'scaler_dict': tss_scaler_dict}, 'acdom440': {'model': acdom_model, 'scaler_Rrs': acdom_scaler_Rrs, 'scaler_dict': acdom_scaler_dict}}
+    selected = set(PRODUCT_BANDS if products is None else products)
+    loaded = {}
+    if "chla" in selected:
+        chla_model = _build_model(input_dim=len(PRODUCT_BANDS['chla']), encoder_hidden_dims=[128, 64, 32], decoder_hidden_dims=[32, 64, 128], use_softplus_output=True, device=device)
+        chla_model.load_state_dict(torch.load(os.path.join(model_dir, 'Chl-a', 'best_model_minloss.pth'), map_location=device, weights_only=True))
+        chla_model.eval()
+        loaded["chla"] = {"model": chla_model}
+    if "tss" in selected:
+        tss_model = _build_model(input_dim=len(PRODUCT_BANDS['tss']), encoder_hidden_dims=[128, 64, 32], decoder_hidden_dims=[32, 64, 128], use_softplus_output=False, device=device)
+        tss_dir = os.path.join(model_dir, 'TSS')
+        tss_model.load_state_dict(torch.load(os.path.join(tss_dir, 'best_model_minloss.pth'), map_location=device, weights_only=True))
+        with open(os.path.join(tss_dir, 'scalers_Rrs_real.pkl'), 'rb') as f:
+            tss_scaler_Rrs = pickle.load(f)
+        tss_scaler_dict = torch.load(os.path.join(tss_dir, 'scaler.pt'), map_location='cpu', weights_only=False)
+        tss_model.eval()
+        loaded["tss"] = {"model": tss_model, "scaler_Rrs": tss_scaler_Rrs, "scaler_dict": tss_scaler_dict}
+    if "acdom440" in selected:
+        acdom_model = _build_model(input_dim=len(PRODUCT_BANDS['acdom440']), encoder_hidden_dims=[64, 32], decoder_hidden_dims=[32, 64], use_softplus_output=False, device=device)
+        acdom_dir = os.path.join(model_dir, 'aCDOM440')
+        acdom_model.load_state_dict(torch.load(os.path.join(acdom_dir, 'best_model_minloss.pth'), map_location=device, weights_only=True))
+        with open(os.path.join(acdom_dir, 'scalers_Rrs_real.pkl'), 'rb') as f:
+            acdom_scaler_Rrs = pickle.load(f)
+        acdom_scaler_dict = torch.load(os.path.join(acdom_dir, 'scaler.pt'), map_location='cpu', weights_only=False)
+        acdom_model.eval()
+        loaded["acdom440"] = {"model": acdom_model, "scaler_Rrs": acdom_scaler_Rrs, "scaler_dict": acdom_scaler_dict}
+    return loaded
+
 
 def save_products_to_nc(maps, output_nc):
     """Write the merged chl-a / TSS / aCDOM maps to a multi-variable NetCDF.
@@ -75,8 +86,24 @@ def save_products_to_nc(maps, output_nc):
     import xarray as xr
     os.makedirs(os.path.dirname(output_nc) or '.', exist_ok=True)
     dims = ('y', 'x')
-    ds_out = xr.Dataset(data_vars={'chla': (dims, maps['chla'], {'long_name': 'chlorophyll-a concentration', 'units': 'mg m-3'}), 'tss': (dims, maps['tss'], {'long_name': 'total suspended solids', 'units': 'g m-3'}), 'acdom': (dims, maps['acdom440'], {'long_name': 'CDOM absorption coefficient at 440 nm', 'units': 'm-1'}), 'lat': (dims, maps['latitude'], {'long_name': 'latitude', 'units': 'degrees_north'}), 'lon': (dims, maps['longitude'], {'long_name': 'longitude', 'units': 'degrees_east'})}, attrs={'title': 'EMIT derived water quality products', 'columns': 'lat, lon, chla, tss, acdom'})
-    encoding = {'chla': {'zlib': True, 'complevel': 4, '_FillValue': np.nan}, 'tss': {'zlib': True, 'complevel': 4, '_FillValue': np.nan}, 'acdom': {'zlib': True, 'complevel': 4, '_FillValue': np.nan}, 'lat': {'zlib': True, 'complevel': 4}, 'lon': {'zlib': True, 'complevel': 4}}
+    metadata = {
+        "chla": ("chla", "chlorophyll-a concentration", "mg m-3"),
+        "tss": ("tss", "total suspended solids", "g m-3"),
+        "acdom": ("acdom440", "CDOM absorption coefficient at 440 nm", "m-1"),
+    }
+    fields = {
+        name: (dims, maps[key], {"long_name": label, "units": units})
+        for name, (key, label, units) in metadata.items() if key in maps
+    }
+    fields["lat"] = (dims, maps["latitude"], {"long_name": "latitude", "units": "degrees_north"})
+    fields["lon"] = (dims, maps["longitude"], {"long_name": "longitude", "units": "degrees_east"})
+    ds_out = xr.Dataset(data_vars=fields, attrs={
+        "title": "EMIT derived water quality products",
+        "columns": ", ".join(["lat", "lon", *(key for key in metadata if key in fields)]),
+    })
+    encoding = {name: {"zlib": True, "complevel": 4} for name in fields}
+    for name in metadata.keys() & fields.keys():
+        encoding[name]["_FillValue"] = np.nan
     ds_out.to_netcdf(output_nc, encoding=encoding)
     ds_out.close()
     print('Saved NetCDF:', output_nc)

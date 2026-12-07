@@ -70,3 +70,30 @@ We welcome and recognize all contributions. You can see a list of current contri
 ## Website Credits
 
 The documentation website uses the open-source [Jupyter Book project](https://jupyterbook.org/) and the [executablebooks/cookiecutter-jupyter-book template](https://github.com/executablebooks/cookiecutter-jupyter-book). These credits are for the website tooling.
+
+## Python inference API
+
+If you already have an **ACOLITE EMIT Level-2 Water NetCDF** (`*_L2W.nc`), install the inference package from this repository:
+
+```bash
+python -m pip install "git+https://github.com/bingqing-liu/Coastal-Water-Quality.git"
+```
+
+```python
+from coastal_water_quality import predict_emit_water_quality
+
+products = predict_emit_water_quality("scene_L2W.nc")
+print(products[["chla", "tss", "acdom"]])
+```
+
+The returned `xarray.Dataset` includes chlorophyll-a, TSS, and aCDOM(440) on the native swath with 2-D latitude/longitude coordinates and units. To retain the NetCDF and NumPy files, pass `output_dir="new-output-folder"`. The API does not download data, run ACOLITE, train a model, or plot figures. For the complete workflow and RGB overlays, use the [EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).
+
+To run only one model, use the corresponding function. Each returns an `xarray.DataArray` with the same latitude and longitude coordinates.
+
+```python
+from coastal_water_quality import predict_emit_chla, predict_emit_tss, predict_emit_acdom
+
+chla = predict_emit_chla("scene_L2W.nc")
+tss = predict_emit_tss("scene_L2W.nc")
+acdom = predict_emit_acdom("scene_L2W.nc")
+```
