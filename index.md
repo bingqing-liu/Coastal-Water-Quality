@@ -21,6 +21,8 @@ We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plank
 
 The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDOM(440) in optically complex waters. This work is part of the **NASA EMIT Science Team effort**, supported by NASA Grant **80NSSC24K0865**, and advances aquatic applications of spaceborne imaging spectroscopy.
 
+**Use EMIT water-quality models in HyperCoast.** [HyperCoast v0.28.1](https://github.com/opengeos/HyperCoast/releases/tag/v0.28.1) adds Python functions for Chl-a, TSS, and aCDOM(440). The functions take an ACOLITE-corrected EMIT Level-2 Water NetCDF (`*_L2W.nc`) and use the pretrained models distributed with Coastal Water Quality. The [step-by-step EMIT tutorial](book/emit-water-quality.md) shows how to download a scene, run atmospheric correction, inspect spectra, and overlay the predictions on RGB.
+
 Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
 
 ### PACE: Coming Soon
