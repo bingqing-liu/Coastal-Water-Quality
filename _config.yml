@@ -8,7 +8,7 @@
 title: Coastal Water Quality # The title of the book. Will be placed in the left navbar.
 author: Coastal Water Quality project # Guide publisher
 copyright: "2024" # Copyright year to be placed in the footer
-logo: assets/logo.png # A path to the book logo
+logo: "" # Use the project name in the sidebar instead of an image.
 # Patterns to skip when building the book. Can be glob-style (e.g. "*skip.ipynb")
 exclude_patterns: [_build, Thumbs.db, .DS_Store, "**.ipynb_checkpoints"]
 # Auto-exclude files not in the toc
@@ -55,6 +55,8 @@ sphinx:
   config:
     # html_extra_path: ["CNAME", "robots.txt"]
     html_theme_options:
+      logo:
+        text: Coastal Water Quality
       use_download_button: true
       repository_url: https://github.com/bingqing-liu/Coastal-Water-Quality
       repository_branch: main # Specify the correct branch for theme options

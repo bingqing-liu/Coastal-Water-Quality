@@ -6,6 +6,16 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 [Start the EMIT water-quality tutorial](book/emit-water-quality.md) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
 
+**NASA missions:** [EMIT](https://earth.jpl.nasa.gov/emit/) · [PACE](https://pace.gsfc.nasa.gov/)
+
+**Software used in the EMIT tutorial:** [HyperCoast](https://hypercoast.org/)
+
+```{image} assets/hypercoast-project-logo.png
+:alt: HyperCoast open-source Python project logo
+:width: 180px
+:target: https://hypercoast.org/
+```
+
 ## Research Scope
 
 We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plankton, Aerosol, Cloud, ocean Ecosystem)**, and **Sentinel-2 MSI (MultiSpectral Instrument)** to link satellite observations to aquatic ecosystem processes across spatial and temporal scales. Our retrieval targets include:
