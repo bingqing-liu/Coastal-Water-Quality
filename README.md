@@ -94,29 +94,6 @@ products = hypercoast.predict_emit_water_quality(l2w)
 
 Use the `*_L2W.nc` output from ACOLITE, not NASA's EMIT Level-2A surface reflectance. HyperCoast calls the pretrained models; it does not perform atmospheric correction during inference.
 
-### Use the standalone inference package
+The individual functions return an `xarray.DataArray` with units and 2-D latitude/longitude coordinates on the native EMIT swath. The combined function returns an `xarray.Dataset` with `chla`, `tss`, and `acdom`. Pass `output_dir="new-output-folder"` to the combined function to save NetCDF and NumPy files; the folder must not already exist.
 
-If you already have an **ACOLITE EMIT Level-2 Water NetCDF** (`*_L2W.nc`), install the inference package from this repository:
-
-```bash
-python -m pip install "git+https://github.com/bingqing-liu/Coastal-Water-Quality.git"
-```
-
-```python
-from coastal_water_quality import predict_emit_water_quality
-
-products = predict_emit_water_quality("scene_L2W.nc")
-print(products[["chla", "tss", "acdom"]])
-```
-
-The returned `xarray.Dataset` includes chlorophyll-a, TSS, and aCDOM(440) on the native swath with 2-D latitude/longitude coordinates and units. To retain the NetCDF and NumPy files, pass `output_dir="new-output-folder"`. The API does not download data, run ACOLITE, train a model, or plot figures. For the complete workflow and RGB overlays, use the [EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).
-
-To run only one model, use the corresponding function. Each returns an `xarray.DataArray` with the same latitude and longitude coordinates.
-
-```python
-from coastal_water_quality import predict_emit_chla, predict_emit_tss, predict_emit_acdom
-
-chla = predict_emit_chla("scene_L2W.nc")
-tss = predict_emit_tss("scene_L2W.nc")
-acdom = predict_emit_acdom("scene_L2W.nc")
-```
+For the complete workflow, including scene download, atmospheric correction, and RGB overlays, see the [step-by-step EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).

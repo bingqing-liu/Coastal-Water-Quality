@@ -45,6 +45,19 @@ Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/
 - Support long-term water-quality monitoring and aquatic ecosystem assessment.
 - Promote open science through accessible algorithms, reproducible workflows, and satellite-derived products.
 
+## Selected Publications
+
+### Satellite Applications
+
+- **EMIT:** Li, J., Liu, B., Bai, X., D’Sa, E. J., Yuan, X., Martins, V. S., Grunert, B. K., & Luis, K. (2026). NASA’s EMIT hyperspectral observations of phytoplankton ecology in estuarine waters. *International Journal of Applied Earth Observation and Geoinformation, 151*, 105392. [10.1016/j.jag.2026.105392](https://doi.org/10.1016/j.jag.2026.105392)
+- **PACE-OCI:** Bai, X., Liu, B., Li, J., Xiong, Y., D’Sa, E. J., Baustian, M. M., Zhang, X., Grunert, B. K., Emeghiebo, C. O., Glasspie, C., & Yuan, X. (2026). Hyperspectral retrieval of phytoplankton absorption and community composition from NASA’s PACE-OCI in estuarine–coastal waters using a hybrid framework combining mixture-of-experts and variational autoencoder. *Remote Sensing of Environment, 337*, 115327. [10.1016/j.rse.2026.115327](https://doi.org/10.1016/j.rse.2026.115327)
+- **Sentinel-2 MSI and PACE-OCI:** Shrestha, S., Liu, B., Li, J., Huang, W., Baustian, M. M., D’Sa, E. J., Bargu, S., Messina, F., Georgiou, I. Y., Kumar, A., Freeman, A., & Mize, S. (2026). Phytoplankton biomass dynamics in wet (2019) and dry (2023) years in Lake Pontchartrain estuary, Louisiana from Sentinel 2-MSI and PACE-OCI observations. *Science of the Total Environment, 1011*, 181126. [10.1016/j.scitotenv.2025.181126](https://doi.org/10.1016/j.scitotenv.2025.181126)
+
+### Hyperspectral Retrieval Methods
+
+- Wang, W., Liu, B., Gao, S., Li, J., Zhou, Y., Zhang, S., & Ding, Z. (2025). PhA-MOE: Enhancing hyperspectral retrievals for phytoplankton absorption using mixture-of-experts. *Remote Sensing, 17*(12), 2103. [10.3390/rs17122103](https://doi.org/10.3390/rs17122103)
+- Lou, J., Liu, B., Xiong, Y., Zhang, X., & Yuan, X. (2025). Variational Autoencoder Framework for Hyperspectral Retrievals (Hyper-VAE) of Phytoplankton Absorption and Chlorophyll a in Coastal Waters for NASA’s EMIT and PACE Missions. *IEEE Transactions on Geoscience and Remote Sensing, 63*, 1–16, Article 4206316. [10.1109/TGRS.2025.3566417](https://doi.org/10.1109/TGRS.2025.3566417)
+
 ## Acknowledgments
 
 We thank the NASA EMIT and PACE Science Teams, our research collaborators, and the satellite mission teams that provide open-access Earth observation data.
