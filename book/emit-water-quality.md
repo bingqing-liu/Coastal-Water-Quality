@@ -72,14 +72,29 @@ verify_scene_pair(rad, obs)
 
 ## 2. Correct the scene with ACOLITE
 
-The [ACOLITE settings](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/emit/acolite_settings.txt) request all available Rrs bands and apply quality masks. The command-line run writes a Level-2 Water NetCDF file and displays the green-band Rrs over EMIT RGB.
+**Input and correction.** Use the Level-1B radiance (RAD) file with its matching observation geometry (OBS) file in the same directory. The example uses ACOLITE's Dark Spectrum Fitting (DSF) atmospheric correction. The [settings template](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/emit/acolite_settings.txt) enables atmospheric correction and requests remote-sensing reflectance (Rrs) for all available bands as `Rrs_*`.
 
-In Colab the executable installs automatically. Locally, add the keyword <code>acolite="/path/to/acolite"</code> to the call below if ACOLITE is not on your PATH.
+**Water-quality screening.** These are the settings for this example, not thresholds for every scene:
+
+| Screen | Example setting |
+| --- | --- |
+| SWIR non-water mask | Flag top-of-atmosphere reflectance above 0.10 at the band nearest 1600 nm (1603 nm in this EMIT scene). |
+| Cirrus mask | Flag top-of-atmosphere reflectance above 0.12 at 1014 nm. |
+| Negative water reflectance | Apply the negative-reflectance screen across 420–730 nm. |
+
+**Run from the command line, not the GUI.** The notebook adds the input and output paths to the template, saves it as `run_settings.txt`, and runs the command below. Colab installs the Linux executable automatically. For a local installation that is not on your PATH, pass `acolite="/path/to/acolite"` to the Python call.
+
+```bash
+acolite --cli --settings /path/to/run_settings.txt
+```
+
+Run the Python cell below; there is no need to run the shell command separately. The resulting `*_L2W.nc` contains the corrected `Rrs_*` bands, latitude, longitude and quality flags. Step 3 samples this L2W file and Step 4 uses it for inference. The top-of-atmosphere RGB in the map is for orientation only, not input to the water-quality model.
 
 ```python
 settings = root / "emit/acolite_settings.txt"
 l2w = correct_scene(rad, settings=settings)
-print(l2w.name)
+print("L2W:", l2w)
+print("Run settings:", l2w.with_name("run_settings.txt"))
 ```
 
 ![Corrected ACOLITE L2W green-band Rrs map](../assets/emit-tutorial-20241006/step-3-corrected-rrs.png)
