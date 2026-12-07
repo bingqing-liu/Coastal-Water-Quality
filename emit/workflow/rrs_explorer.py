@@ -15,6 +15,8 @@ import numpy as np
 from PIL import Image as PILImage
 from scipy.spatial import cKDTree
 
+from rgb_overlays import rgb_on_l2w
+
 
 _EARTH_RADIUS_M = 6_371_008.8
 
@@ -67,7 +69,9 @@ class _Scene:
             rrs = [_float_array(ds[name][row, col]).item() for name in self.variables]
         return row, col, np.array(rrs)
 
-    def overlay(self, max_distance_m):
+    def overlay_data(self, max_distance_m):
+        if not np.isfinite(max_distance_m) or max_distance_m <= 0:
+            raise ValueError("max_distance_m must be positive and finite.")
         lat, lon = self.lat[self.geo], self.lon[self.geo]
         # Keep dateline-crossing swaths continuous in the viewport.
         origin = float(lon[0])
@@ -87,67 +91,49 @@ class _Scene:
         valid = self.valid.ravel()[pixels] & (d.reshape(xx.shape) * _EARTH_RADIUS_M <= max_distance_m)
         low, high = np.percentile(self.green[self.valid], [2, 98])
         scale = (shown - low) / (high - low) if high > low else np.full_like(shown, 0.5)
-        rgba = (colormaps["viridis"](np.clip(scale, 0, 1)) * 255).astype("uint8")
-        rgba[..., 3] = np.where(valid, 235, 0)
+        rgba = rgb_on_l2w(self.path).reshape(-1, 4)[pixels].copy()
+        in_scene = d.reshape(xx.shape) * _EARTH_RADIUS_M <= max_distance_m
+        rgba[~in_scene, 3] = 0
+        colors = (colormaps["viridis"](np.clip(scale, 0, 1))[..., :3] * 255)
+        rgba[valid, :3] = (0.78 * colors[valid] + 0.22 * rgba[valid, :3]).astype("uint8")
+        rgba[valid, 3] = 255
         buffer = BytesIO()
         PILImage.fromarray(rgba).save(buffer, format="PNG")
-        uri = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
-        return ImageOverlay(url=uri, bounds=((south, west), (north, east)),
-                            name=f"ACOLITE L2W Rrs at {self.green_nm:g} nm")
+        return _png_uri(buffer.getvalue()), ((south, west), (north, east)), low, high
 
 
-def rrs_spectrum_map(l2w, *, max_distance_m=130):
-    """Return a Jupyter widget that plots the nearest native ACOLITE Rrs spectrum.
+_NO_RRS = "No valid Rrs at this pixel. Choose a colored water pixel."
 
-    The map overlay is for display only. Missing bands appear as gaps,
-    and the preceding valid selection is shown dashed for comparison.
-    """
-    if not np.isfinite(max_distance_m) or max_distance_m <= 0:
-        raise ValueError("max_distance_m must be positive and finite.")
-    scene = _Scene(l2w)
-    overlay = scene.overlay(max_distance_m)
-    (south, west), (north, east) = overlay.bounds
-    center = ((south + north) / 2, (west + east) / 2)
-    # Set a usable initial scale before JavaScript is connected.
-    span = max(north - south, (east - west) * np.cos(np.deg2rad(center[0])))
-    zoom = int(np.clip(np.floor(np.log2(400 / span)), 1, 15))
-    m = hypercoast.Map(center=center, zoom=zoom)
-    m.layout = Layout(flex="1 1 350px", min_width="0", height="370px")
-    m.add_layer(overlay)
-    pin = CircleMarker(location=center, radius=7, color="#c45a24", fill_opacity=0.35)
-    status = HTML(f"Click a colored water pixel. Map: Rrs at {scene.green_nm:g} nm.")
-    plot = Image(format="png", layout=Layout(width="100%"))
-    current = reference = None
 
-    def on_click(**event):
-        nonlocal current, reference
-        if event.get("type") != "click":
-            return
-        lat, lon = event["coordinates"]
-        hit = scene.pick(lat, lon, max_distance_m)
+def _png_uri(png):
+    return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+
+
+class _SpectrumClicks:
+    def __init__(self, scene, max_distance_m):
+        self.scene = scene
+        self.max_distance_m = max_distance_m
+        self.current = self.reference = None
+
+    def read(self, lat, lon):
+        hit = self.scene.pick(lat, lon, self.max_distance_m)
         if hit is None:
-            if pin in m.layers:
-                m.remove_layer(pin)
-            status.value = "No valid Rrs at this pixel. Choose a colored water pixel."
-            plot.value = b""
-            return
-
+            return None
         row, col, y = hit
         index = (row, col)
-        if current is not None and current[0] != index:
-            reference = current
-        current = (index, y)
+        if self.current is not None and self.current[0] != index:
+            self.reference = self.current
+        self.current = (index, y)
+        scene = self.scene
         pixel_lon = float(scene.lon[row, col])
-        pin.location = (float(scene.lat[row, col]), (pixel_lon - lon + 180) % 360 - 180 + lon)
-        if pin not in m.layers:
-            m.add_layer(pin)
-        status.value = (f"{pin.location[0]:.5f}, {pixel_lon:.5f} | "
-                        f"native row {row}, column {col} (zero-based)")
+        loc = (float(scene.lat[row, col]), (pixel_lon - lon + 180) % 360 - 180 + lon)
+        status = (f"{loc[0]:.5f}, {pixel_lon:.5f} | "
+                  f"native row {row}, column {col} (zero-based)")
         fig = Figure(figsize=(5.2, 3.3), layout="constrained")
         FigureCanvasAgg(fig)
         ax = fig.subplots()
-        if reference is not None:
-            ax.plot(scene.wavelengths, reference[1], "--", lw=1.3,
+        if self.reference is not None:
+            ax.plot(scene.wavelengths, self.reference[1], "--", lw=1.3,
                     color="#487991", label="Previous pixel")
         ax.plot(scene.wavelengths, y, "o-", ms=2.3, lw=1.3,
                 color="#bd4f21", label="Selected pixel")
@@ -156,8 +142,133 @@ def rrs_spectrum_map(l2w, *, max_distance_m=130):
         ax.legend(frameon=False, fontsize=8)
         buffer = BytesIO()
         fig.savefig(buffer, format="png", dpi=125)
-        plot.value = buffer.getvalue()
+        return status, buffer.getvalue(), loc
+
+
+def rrs_spectrum_map(l2w, *, max_distance_m=130):
+    """Return a HyperCoast widget for JupyterLab, using native ACOLITE spectra."""
+    scene = _Scene(l2w)
+    uri, bounds, low, high = scene.overlay_data(max_distance_m)
+    (south, west), (north, east) = bounds
+    center = ((south + north) / 2, (west + east) / 2)
+    span = max(north - south, (east - west) * np.cos(np.deg2rad(center[0])))
+    zoom = int(np.clip(np.floor(np.log2(400 / span)), 1, 15))
+    m = hypercoast.Map(center=center, zoom=zoom)
+    m.layout = Layout(width="100%", height="370px")
+    m.add_layer(ImageOverlay(url=uri, bounds=bounds, name=f"ACOLITE L2W Rrs at {scene.green_nm:g} nm"))
+    pin = CircleMarker(location=center, radius=7, color="#c45a24", fill_opacity=0.35)
+    bar = HTML(f'<div style="height:8px;background:linear-gradient(90deg,#440154,#3b528b,'
+               f'#21918c,#5ec962,#fde725)"></div><div style="display:flex;justify-content:space-between">'
+               f'<span>{low:.3g}</span><span>Rrs at {scene.green_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span></div>')
+    status = HTML("Click a colored water pixel.")
+    plot = Image(format="png", layout=Layout(width="100%"))
+    request = _SpectrumClicks(scene, max_distance_m)
+
+    def on_click(**event):
+        if event.get("type") != "click":
+            return
+        hit = request.read(*event["coordinates"])
+        if hit is None:
+            if pin in m.layers:
+                m.remove_layer(pin)
+            status.value, plot.value = _NO_RRS, b""
+            return
+        status.value, plot.value, pin.location = hit
+        if pin not in m.layers:
+            m.add_layer(pin)
 
     m.on_interaction(on_click)
-    return HBox([m, VBox([status, plot], layout=Layout(flex="1 1 340px", min_width="0"))],
+    panel = VBox([m, bar], layout=Layout(flex="1 1 350px", min_width="0"))
+    return HBox([panel, VBox([status, plot], layout=Layout(flex="1 1 340px", min_width="0"))],
                 layout=Layout(flex_flow="row wrap", width="100%"))
+
+
+def colab_rrs_spectrum_map(l2w, *, max_distance_m=130):
+    """Render click-to-spectrum in a Colab output, without a custom widget extension."""
+    from google.colab import output
+    from IPython.display import HTML as DisplayHTML, JSON, display
+    from uuid import uuid4
+    import json
+
+    scene = _Scene(l2w)
+    uri, bounds, low, high = scene.overlay_data(max_distance_m)
+    request = _SpectrumClicks(scene, max_distance_m)
+    name = "cwq.spectrum_" + uuid4().hex
+    element = name.replace(".", "_")
+
+    def lookup(lat, lon):
+        # Only coordinates sent by the displayed browser map are needed.
+        if not (np.isfinite(lat) and np.isfinite(lon)):
+            return JSON({"status": "Invalid coordinates."})
+        hit = request.read(float(lat), float(lon))
+        if hit is None:
+            return JSON({"status": _NO_RRS})
+        status, png, location = hit
+        return JSON({"status": status, "plot": _png_uri(png), "location": location})
+
+    output.register_callback(name, lookup)
+    html = f"""
+    <div id="{element}" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+      <div style="flex:1 1 330px;max-width:530px;">
+        <div style="position:relative;">
+          <img data-map alt="Click the EMIT water image to inspect Rrs"
+               src="{uri}" style="width:100%;display:block;cursor:crosshair;">
+          <span data-pin hidden style="position:absolute;width:12px;height:12px;border-radius:100%;
+             border:2px solid #fff;box-shadow:0 0 0 2px #b94210;pointer-events:none;
+             transform:translate(-50%,-50%);"></span>
+        </div>
+        <div style="height:8px;margin-top:9px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725);"></div>
+        <div style="display:flex;justify-content:space-between;">
+          <span>{low:.3g}</span><span>Rrs at {scene.green_nm:g} nm (sr⁻¹)</span><span>{high:.3g}</span>
+        </div>
+      </div>
+      <div style="flex:1 1 330px;min-width:0;">
+        <p data-status aria-live="polite">Click a water pixel on the map.</p>
+        <img data-plot hidden alt="Unsmoothed ACOLITE L2W spectrum" style="width:100%;max-width:580px;">
+      </div>
+    </div>"""
+    js = _COLAB_CLICKS.replace("__CONFIG__", json.dumps([element, name, bounds]))
+    display(DisplayHTML(html))
+    output.eval_js(js, ignore_result=True)
+
+
+_COLAB_CLICKS = """
+(() => {
+  const [id, endpoint, [[south, west], [north, east]]] = __CONFIG__;
+  const root = document.getElementById(id);
+  const image = root.querySelector('[data-map]');
+  const pin = root.querySelector('[data-pin]');
+  const plot = root.querySelector('[data-plot]');
+  const status = root.querySelector('[data-status]');
+  const rad = Math.PI / 180;
+  const project = lat => Math.asinh(Math.tan(lat * rad));
+  const y0 = project(north), y1 = project(south);
+  let pending = false;
+  image.addEventListener('click', async event => {
+    if (pending) return;
+    const box = image.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    const lat = Math.atan(Math.sinh(y0 + y * (y1 - y0))) / rad;
+    const lon = west + x * (east - west);
+    pending = true;
+    status.textContent = 'Reading native spectrum...';
+    try {
+      const result = await google.colab.kernel.invokeFunction(endpoint, [lat, lon], {});
+      const value = result.data['application/json'];
+      status.textContent = value.status;
+      plot.hidden = pin.hidden = !value.plot;
+      if (value.plot) {
+        plot.src = value.plot;
+        pin.style.left = 100 * (value.location[1] - west) / (east - west) + '%';
+        pin.style.top = 100 * (project(value.location[0]) - y0) / (y1 - y0) + '%';
+      }
+    } catch (error) {
+      status.textContent = 'Could not read the spectrum. Make sure the runtime is connected and rerun Step 3.';
+      plot.hidden = pin.hidden = true;
+    } finally {
+      pending = false;
+    }
+  });
+})();
+"""

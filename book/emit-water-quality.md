@@ -1,8 +1,12 @@
 # EMIT water quality: step by step
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
+
 Enter an EMIT **Level-1B scene name**, download it with HyperCoast, correct it with ACOLITE, inspect its Rrs spectrum, and map chlorophyll-a (Chl-a), total suspended solids (TSS), and CDOM absorption at 440 nm (aCDOM).
 
-**Before you start:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From the repository root, install the Python 3.11 dependencies with `python -m pip install jupyterlab hypercoast -r emit/workflow/requirements.txt`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0) and have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready. Open the notebook in the repository or its `book/` directory. The workflow uses pretrained models; it does not train them.
+**In Colab:** Click **Open in Colab**, connect a runtime, and run Steps 1–4 in order. The first two steps install the needed packages and the pinned Linux ACOLITE release. Have your [NASA Earthdata account](https://urs.earthdata.nasa.gov/) ready for the scene download. A full scene download and atmospheric correction take time.
+
+**In local JupyterLab:** Clone the [repository](https://github.com/bingqing-liu/Coastal-Water-Quality). From its root, install the Python 3.11 dependencies with `python -m pip install jupyterlab hypercoast -r emit/workflow/requirements.txt`. Install [ACOLITE 20251013.0](https://github.com/acolite/acolite/releases/tag/20251013.0), then open this notebook and set the executable path in Step 2. The workflow uses pretrained models; it does not train them.
 
 {download}`Download the Jupyter notebook (.ipynb) <emit-water-quality.ipynb>`
 
@@ -14,12 +18,34 @@ Replace `scene_name` to process a different granule. HyperCoast downloads the pa
 
 ```python
 from pathlib import Path
-import hypercoast
+import subprocess
+import sys
+
+try:
+    from google.colab import output as colab_output
+except ImportError:
+    colab_output = None
+in_colab = colab_output is not None
 
 scene_name = "EMIT_L1B_RAD_001_20241006T151732_2428010_015"
 root = Path.cwd()
-if root.name == "book":
+if in_colab:
+    root = Path("/content/Coastal-Water-Quality")
+    if not root.exists():
+        subprocess.run(
+            ["git", "clone", "--depth", "1",
+             "https://github.com/bingqing-liu/Coastal-Water-Quality.git", str(root)],
+            check=True,
+        )
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", "hypercoast",
+         "-r", str(root / "emit/workflow/requirements.txt")],
+        check=True,
+    )
+elif root.name == "book":
     root = root.parent
+
+import hypercoast
 
 data_dir = root / "emit-data"
 rad = data_dir / f"{scene_name}.nc"
@@ -46,14 +72,21 @@ print(rad.name, obs.name, sep="\n")
 
 ## 2. Correct the scene with ACOLITE
 
-Set `acolite` to your ACOLITE executable (`acolite.exe` on Windows, `acolite` on macOS/Linux). This step applies the repository’s aquatic-processing template and writes a Level-2 Water NetCDF file containing remote-sensing reflectance (Rrs).
+In Colab the Linux release installs automatically. For local JupyterLab, set `acolite` to your ACOLITE executable (`acolite.exe` on Windows, `acolite` on macOS/Linux). This step applies the repository’s aquatic-processing template and writes a Level-2 Water NetCDF file containing remote-sensing reflectance (Rrs).
 
 ```python
-import subprocess
-import sys
+from IPython.display import Image, display
 from uuid import uuid4
 
-acolite = Path("/path/to/acolite.exe")  # Set this to your executable.
+sys.path.insert(0, str(root / "emit" / "workflow"))
+from rgb_overlays import make_rrs_overlay
+
+if in_colab:
+    from colab_setup import install_acolite
+    acolite = install_acolite(root / "acolite-runtime")
+else:
+    acolite = Path("/path/to/acolite.exe")  # Set this for local runs.
+
 run_dir = root / "emit-output" / uuid4().hex[:8]
 l2_dir = run_dir / "acolite"
 
@@ -63,25 +96,24 @@ subprocess.run(
     check=True,
 )
 l2w = next(l2_dir.glob("*_L2W.nc"))
-print(l2w.name)
+display(Image(filename=str(make_rrs_overlay(l2w, run_dir / "rrs.png"))))
 ```
 
 ![Corrected ACOLITE L2W green-band Rrs map](../assets/emit-tutorial-20241006/step-3-corrected-rrs.png)
 
-*Corrected Rrs at 559 nm for the example scene. The orange ring marks the pixel used below.*
+*Corrected Rrs at 559 nm over the same scene’s EMIT top-of-atmosphere RGB. The orange ring marks the pixel used below.*
 
 ## 3. Click a water pixel to inspect its Rrs spectrum
 
-Run this cell in JupyterLab. Click a colored water pixel on the HyperCoast map to plot its unsmoothed, native ACOLITE L2W spectrum (400–900 nm, sr⁻¹). Click a second pixel to compare it with the first (dashed line). A masked or off-scene click displays no data rather than jumping to a different pixel. On GitHub or this static webpage, see the example below; the interactive map needs a running notebook kernel.
+Run this cell in Colab or JupyterLab. Click a colored water pixel to plot its unsmoothed, native ACOLITE L2W spectrum (400–900 nm, sr⁻¹). Click a second pixel to compare it with the first (dashed line). The RGB underneath is for orientation, not an input to the spectrum or the model. A masked or off-scene click shows no data. The static webpage and GitHub preview show only the example below.
 
 ```python
-from IPython.display import display
-import sys
+from rrs_explorer import colab_rrs_spectrum_map, rrs_spectrum_map
 
-sys.path.insert(0, str(root / "emit" / "workflow"))
-from rrs_explorer import rrs_spectrum_map
-
-display(rrs_spectrum_map(l2w))
+if in_colab:
+    colab_rrs_spectrum_map(l2w)
+else:
+    display(rrs_spectrum_map(l2w))
 ```
 
 ![Observed ACOLITE Rrs spectrum](../assets/emit-tutorial-20241006/step-4-rrs-spectrum.png)
@@ -90,10 +122,10 @@ display(rrs_spectrum_map(l2w))
 
 ## 4. Produce the water-quality maps
 
-Run the published pretrained model on the corrected scene. The output folder contains three PNG maps and geolocated predictions in NetCDF and NumPy. Water-quality values are satellite estimates, not field measurements.
+Run the published pretrained model on the corrected scene. The notebook shows three water-quality maps over the same scene’s EMIT RGB. The output folder also contains geolocated predictions in NetCDF and NumPy. Water-quality values are satellite estimates, not field measurements.
 
 ```python
-from IPython.display import Image, display
+from rgb_overlays import make_product_overlays
 
 products = run_dir / "water-quality"
 subprocess.run(
@@ -101,8 +133,9 @@ subprocess.run(
      "--l2w", str(l2w), "--output", str(products)],
     check=True,
 )
-for filename in ("chla.png", "tss.png", "acdom.png"):
-    display(Image(filename=str(products / filename)))
+for filename in make_product_overlays(l2w, products / "predictions.npz",
+                                      products / "rgb-overlays"):
+    display(Image(filename=str(filename)))
 ```
 
 ![Chlorophyll-a map](../assets/emit-tutorial-20241006/chla.png)
