@@ -39,7 +39,7 @@ def save_emit_water_quality(l2w, products, *, source_rad, output_dir):
                 raise ValueError(f"Prediction {name} does not match the input EMIT swath.")
 
     date = scene_start.date().isoformat()
-    target = Path(output_dir) / f"EMIT_Coastal_Water_Quality_{date}__{source_rad.name}"
+    target = Path(output_dir) / f"EMIT_L2_CoastalWQ_{source_rad.name.removeprefix('EMIT_L1B_RAD_')}"
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         raise FileExistsError(f"Output already exists: {target}")
