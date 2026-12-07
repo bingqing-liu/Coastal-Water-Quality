@@ -6,29 +6,13 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 ## EMIT Quick Start
 
-**New to the workflow? [Try the small L2W sample](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-sample.html).** No Earthdata login or ACOLITE installation is needed for the sample. The steps below are for running your own imagery.
-
-The public release includes pretrained models and the fitted scalers needed for inference. No training code or training data is included.
-
-1. From the repository root, use a Python 3.11 environment and install the **inference** dependencies:
-
-   ```sh
-   python -m pip install -r emit/workflow/requirements.txt
-   ```
-
-2. Install [ACOLITE](https://github.com/acolite/acolite/releases/tag/20251013.0) and put the matching EMIT Level‑1B radiance (RAD) and observation (OBS) files in the same folder.
-3. Run the workflow with the path to the RAD file, the ACOLITE installation, and a new output folder:
-
-   ```sh
-   python emit/workflow/run_workflow.py --rad "path/to/EMIT_L1B_RAD_YOUR_GRANULE.nc" --acolite-dir "path/to/acolite" --output ./emit-example
-   ```
-
-The workflow generates Chl‑a, TSS, and aCDOM(440) maps and saves the predictions as NetCDF and NumPy arrays. If you already have a compatible ACOLITE `*_L2W.nc`, use `--l2w` instead of `--rad` and omit `--acolite-dir`. Use an output directory that does not already exist.
+1. Enter an EMIT Level-1B scene name and download its RAD and OBS files with HyperCoast.
+2. Apply ACOLITE atmospheric correction.
+3. Inspect the Rrs spectrum and run the pretrained models to make Chl-a, TSS, and aCDOM(440) maps.
 
 - [Read the step-by-step tutorial online](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html)
-- [Preview the Jupyter notebook on GitHub](book/emit-water-quality.ipynb). To run it locally, use the download button on the notebook page and open the `.ipynb` in Jupyter.
+- [Preview the Jupyter notebook on GitHub](book/emit-water-quality.ipynb)
 - [Inference code and pretrained models](emit/workflow/)
-- [Coastal Water Quality research website](https://bingqing-liu.github.io/Coastal-Water-Quality/)
 
 For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
 

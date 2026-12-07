@@ -4,7 +4,7 @@
 
 Coastal Water Quality integrates satellite remote sensing, aquatic optics, field-based bio-optical measurements, and artificial intelligence (AI) to monitor water quality and characterize aquatic ecosystems across inland, estuarine, and coastal waters. We develop transferable algorithms using NASA’s hyperspectral EMIT and PACE observations and multispectral Sentinel-2 MSI observations.
 
-[Try the small EMIT sample first](book/emit-sample.md) · [Use your own EMIT imagery](book/emit-water-quality.md) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
+[Start the EMIT water-quality tutorial](book/emit-water-quality.md) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
 
 ## Research Scope
 
