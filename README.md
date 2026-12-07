@@ -23,7 +23,7 @@ The public release includes pretrained models and the fitted scalers needed for 
 
 The workflow generates Chl‑a, TSS, and aCDOM(440) maps and saves the predictions as NetCDF and NumPy arrays. If you already have a compatible ACOLITE `*_L2W.nc`, use `--l2w` instead of `--rad` and omit `--acolite-dir`. Use an output directory that does not already exist.
 
-- [Step-by-step EMIT guide](book/emit-water-quality.md)
+- [Step-by-step EMIT guide](book/emit-water-quality.md) · [Download the Jupyter notebook](https://raw.githubusercontent.com/bingqing-liu/Coastal-Water-Quality/main/book/emit-water-quality.ipynb)
 - [Inference code and pretrained models](emit/workflow/)
 - [Coastal Water Quality research website](https://bingqing-liu.github.io/Coastal-Water-Quality/)
 
