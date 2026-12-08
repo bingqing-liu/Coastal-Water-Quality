@@ -4,26 +4,42 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coastal-water-quality"
-version = "0.1.0"
-description = "Inference with pretrained EMIT coastal water-quality models"
+version = "0.2.0"
+description = "Inference with pretrained EMIT and PACE coastal water-quality models"
 readme = "README.md"
 requires-python = ">=3.11"
 license-files = ["LICENSE"]
 dependencies = [
     "numpy>=1.26",
+    "pytorch-lightning>=2.5",
     "netCDF4>=1.7",
     "torch>=2.6",
     "xarray>=2025.3",
 ]
+
+[project.optional-dependencies]
+# Retained for compatibility with existing developer installations.
+pace = []
 
 [project.urls]
 Repository = "https://github.com/bingqing-liu/Coastal-Water-Quality"
 Documentation = "https://bingqing-liu.github.io/Coastal-Water-Quality/"
 
 [tool.setuptools]
-packages = ["coastal_water_quality"]
-package-dir = {coastal_water_quality = "emit/workflow"}
+packages = ["coastal_water_quality", "coastal_water_quality.pace"]
+package-dir = {coastal_water_quality = "emit/workflow", "coastal_water_quality.pace" = "pace/workflow"}
 include-package-data = false
 
 [tool.setuptools.package-data]
 coastal_water_quality = ["SHA256SUMS", "model/*/*.pth", "model/*/*.pt", "model/*/*.pkl"]
+"coastal_water_quality.pace" = [
+    "models/SHA256SUMS",
+    "models/pace_input_inventory.json",
+    "models/chl-a/best_model_minloss.pth",
+    "models/tss/best_model_minloss.pth",
+    "models/tss/scalers_Rrs_real.pkl",
+    "models/tss/scaler.pt",
+    "models/acdom/best_model_minloss.pth",
+    "models/acdom/scalers_Rrs_real.pkl",
+    "models/acdom/scaler.pt",
+]
