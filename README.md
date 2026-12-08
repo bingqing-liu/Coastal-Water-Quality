@@ -10,19 +10,25 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 2. Apply ACOLITE atmospheric correction.
 3. Inspect the Rrs spectrum and run the pretrained models to make Chl-a, TSS, and aCDOM(440) maps.
 
-- [Read the step-by-step tutorial online](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html)
-- [Preview the Jupyter notebook on GitHub](book/emit-water-quality.ipynb)
-- [Inference code and pretrained models](emit/workflow/)
+- [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html)
+- [View the Jupyter notebook on GitHub](book/emit-water-quality.ipynb)
+- [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
 
-For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
+[EMIT inference code and pretrained models](emit/workflow/)
 
 ## PACE Quick Start
 
-- [Read the tutorial with code blocks](https://bingqing-liu.github.io/Coastal-Water-Quality/book/pace-water-quality.html)
-- [View or download the Jupyter notebook](book/pace-water-quality.ipynb)
+1. Download the matched PACE OCI Level-2 OC_AOP v3.2 and SFREFL v3.1 files with HyperCoast.
+2. Inspect AOP Rrs spectra. Use SFREFL only as the RGB backdrop; no additional ACOLITE correction is needed.
+3. View the published Chl-a, TSS, and aCDOM(440) maps and export all three layers as one NetCDF.
+
+- [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/pace-water-quality.html)
+- [View the Jupyter notebook on GitHub](book/pace-water-quality.ipynb)
 - [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/pace-water-quality.ipynb)
 
-The public preview covers paired PACE Level-2 files, AOP spectra, and the published Chl-a, TSS, and aCDOM example. It does not yet run pretrained PACE inference.
+This preview uses published results rather than running a new PACE model inference.
+
+For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
 
 ## Research Scope
 
