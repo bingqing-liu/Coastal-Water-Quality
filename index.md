@@ -4,11 +4,11 @@
 
 Coastal Water Quality integrates satellite remote sensing, aquatic optics, field-based bio-optical measurements, and artificial intelligence (AI) to monitor water quality and characterize aquatic ecosystems across inland, estuarine, and coastal waters. We develop transferable algorithms using NASA’s hyperspectral EMIT and PACE observations and multispectral Sentinel-2 MSI observations.
 
-[Start the EMIT water-quality tutorial](book/emit-water-quality.md) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
+[Start the EMIT water-quality tutorial](book/emit-water-quality.md) · [Start the PACE water-quality tutorial](book/pace-water-quality.ipynb) · [Get the inference code and pretrained models](https://github.com/bingqing-liu/Coastal-Water-Quality/tree/main/emit/workflow)
 
 **NASA missions:** [EMIT](https://earth.jpl.nasa.gov/emit/) · [PACE](https://pace.gsfc.nasa.gov/)
 
-**Software used in the EMIT tutorial:** [HyperCoast](https://hypercoast.org/)
+**Software used in the EMIT and PACE tutorials:** [HyperCoast](https://hypercoast.org/)
 
 ```{image} assets/hypercoast-project-logo.png
 :alt: HyperCoast open-source Python project logo
@@ -35,9 +35,11 @@ The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDO
 
 Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
 
-### PACE: Coming Soon
+### PACE: Tutorial Preview
 
-PACE-based water-quality retrieval workflows are planned for release as part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
+The [PACE water-quality tutorial](book/pace-water-quality.ipynb) shows how to download paired Level-2 AOP and SFREFL granules, inspect spectra, view the Chl-a, TSS, and aCDOM example maps, and export the published example to NetCDF. The pretrained PACE inference package is not part of this preview.
+
+This work is part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
 
 Mission website: [NASA PACE](https://pace.oceansciences.org/)
 

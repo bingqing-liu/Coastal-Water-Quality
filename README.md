@@ -16,6 +16,14 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
 
+## PACE Quick Start
+
+- [Read the tutorial with code blocks](https://bingqing-liu.github.io/Coastal-Water-Quality/book/pace-water-quality.html)
+- [View or download the Jupyter notebook](book/pace-water-quality.ipynb)
+- [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/pace-water-quality.ipynb)
+
+The public preview covers paired PACE Level-2 files, AOP spectra, and the published Chl-a, TSS, and aCDOM example. It does not yet run pretrained PACE inference.
+
 ## Research Scope
 
 We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plankton, Aerosol, Cloud, ocean Ecosystem)**, and **Sentinel-2 MSI (MultiSpectral Instrument)** to link satellite observations to aquatic ecosystem processes across spatial and temporal scales. Our retrieval targets include:
@@ -37,7 +45,7 @@ The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDO
 
 Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
 
-### PACE: Coming Soon
+### PACE: Tutorial Preview
 
 PACE-based water-quality retrieval workflows are planned for release as part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
 
