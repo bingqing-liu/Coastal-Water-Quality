@@ -6,7 +6,7 @@ PACE and EMIT use the same Coastal Water Quality Python package. With a HyperCoa
 
 `python -m pip install "git+https://github.com/bingqing-liu/Coastal-Water-Quality.git"`
 
-The package includes the three pretrained checkpoints, TSS and aCDOM scaling parameters, and model-band and architecture settings. There is no separate download or model-directory setting for the bundled models. Training materials and satellite scenes are not included.
+The package includes the three pretrained checkpoints, TSS and aCDOM scaling parameters, and model-band and architecture settings. There is no separate download or model-directory setting for the bundled models. Training materials and full satellite granules are not included. A small, runnable [2024-08-06 PACE L2 AOP Rrs subset](../assets/pace-sample-20240806/) is provided for testing without downloading the full scene.
 
 Run the retrieval on a local NASA PACE OCI L2 AOP Rrs NetCDF file. SFREFL is for the RGB backdrop, not an input to inference. No additional ACOLITE step is needed. For example:
 
