@@ -87,3 +87,8 @@ def _predict(l2w, *, output_dir, product=None):
         return predict(destination)
     with TemporaryDirectory(prefix="cwq-emit-") as directory:
         return predict(Path(directory) / "predictions")
+
+
+from .pace import predict_pace_acdom, predict_pace_chla, predict_pace_tss, predict_pace_water_quality
+
+__all__ += ['predict_pace_acdom', 'predict_pace_chla', 'predict_pace_tss', 'predict_pace_water_quality']
