@@ -43,9 +43,11 @@ This work is part of the **NASA PACE Science and Applications Team (SAT-3)** eff
 
 Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
-### Sentinel-2 MSI: Coming Soon
+### Sentinel-2 MSI: Lake Pontchartrain example
 
-Sentinel-2 MSI water-quality retrieval algorithms have been developed and are planned for release in this repository. They extend the framework to multispectral imagery and support cross-mission applications.
+[Sentinel-2 MSI water-quality notebook](book/sentinel-2-water-quality.ipynb): download Sentinel-2 Level-1C from Copernicus, correct it with ACOLITE RAdCor, and use the lab’s MSI models to retrieve Chl-a, TSS, and CDOM absorption at 440 nm from the September 28, 2024 Lake Pontchartrain scene.
+
+**Draft:** Inference helpers are not yet bundled. The notebook includes a rendered preview.
 
 Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
 
