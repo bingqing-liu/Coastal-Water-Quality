@@ -6,6 +6,7 @@ root: index
 chapters:
   - file: book/emit-water-quality
   - file: book/pace-water-quality
+  - file: book/sentinel-2-water-quality
 
 # Or you organize the TOC by parts
 
