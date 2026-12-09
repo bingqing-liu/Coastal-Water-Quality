@@ -61,7 +61,7 @@ Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
 [Sentinel-2 MSI water-quality notebook](book/sentinel-2-water-quality.ipynb): download Sentinel-2 Level-1C from Copernicus, correct it with ACOLITE RAdCor, and use the lab’s MSI models to retrieve Chl-a, TSS, and CDOM absorption at 440 nm from the September 28, 2024 Lake Pontchartrain scene.
 
-**Draft:** Inference helpers are not yet bundled. The notebook includes a rendered preview.
+The notebook includes a rendered preview and the inference helpers are bundled here. It uses the [pinned pretrained models and scalers](https://github.com/bingqing-liu/S2-Water-Quality/tree/76baa0251594d284fad2160548949524573ee10e/model). The example is not independent field validation.
 
 Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
 
