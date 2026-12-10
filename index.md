@@ -42,7 +42,7 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 ## Sentinel-2 MSI Quick Start
 
-**Preview.** The notebook installs the tested HyperCoast build from [PR #321](https://github.com/opengeos/HyperCoast/pull/321).
+**Preview.** The notebook installs a tested HyperCoast preview with [native Sentinel-2 models](https://github.com/opengeos/HyperCoast/pull/321) and interactive L2W maps.
 
 1. Enter a Sentinel-2 Level-1C scene name and download it with HyperCoast from Copernicus Data Space.
 2. Correct the scene with ACOLITE. Use L2W for Rrs (sr⁻¹) and inference, and L2R surface reflectance for the true-color background.
@@ -80,7 +80,7 @@ Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
 ### Sentinel-2 MSI Water Quality
 
-The [Sentinel-2 MSI notebook](book/sentinel-2-water-quality.ipynb) uses the 28 September 2024 Lake Pontchartrain scene and a small paired ACOLITE sample. It shows Rrs inspection, native HyperCoast model predictions, RGB overlays, and NetCDF export. The notebook uses a tested preview build while the upstream MSI model contribution is under review. Example maps are model estimates, not independent field validation.
+The [Sentinel-2 MSI notebook](book/sentinel-2-water-quality.ipynb) uses the 28 September 2024 Lake Pontchartrain scene and a small paired ACOLITE sample. It shows a three-band L2W Rrs composite, single-band Rrs and native spectral clicks, followed by HyperCoast model predictions and NetCDF export. The notebook uses a tested HyperCoast preview for the interactive L2W workflow. Example maps are model estimates, not independent field validation.
 
 Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
 
