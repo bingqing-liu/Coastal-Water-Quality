@@ -1,8 +1,6 @@
 """Notebook-only visualisation and ACOLITE setup helpers."""
-import os
 from pathlib import Path
 import re
-import subprocess
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,45 +16,6 @@ LABELS = {
 }
 
 
-def correct_scene(safe, acolite_dir, output, *, s2_target_res=60,
-                  l2w_mask_wave=1600, l2w_mask_threshold=0.1):
-    """Run the previously tested ACOLITE package with the displayed settings."""
-    safe, output = Path(safe).resolve(), Path(output).resolve()
-    acolite_dir = Path(acolite_dir).resolve()
-    name = "acolite.exe" if os.name == "nt" else "acolite"
-    executable = acolite_dir / "dist" / "acolite" / name
-    if not executable.is_file():
-        raise FileNotFoundError(f"Select the extracted ACOLITE folder: cannot find {executable}")
-    output.mkdir(parents=True, exist_ok=True)
-    settings_file = output / "acolite_settings.txt"
-    settings = f"""s2_target_res={s2_target_res}
-polygon=None
-limit=None
-atmospheric_correction=True
-atmospheric_correction_method=radcor
-l2w_parameters=Rrs_*
-rgb_rhot=True
-rgb_rhos=True
-map_l2w=False
-l2w_mask_wave={l2w_mask_wave}
-l2w_mask_threshold={l2w_mask_threshold}
-new_path=None
-"""
-    settings_file.write_text(
-        f"inputfile={safe}\noutput={output}\n" + settings.strip() + "\n", encoding="utf-8",
-    )
-    clean = {k: v for k, v in os.environ.items() if k not in {
-        "GDAL_DRIVER_PATH", "GDAL_DATA", "GDAL_PLUGIN_PATH", "PROJ_LIB", "PROJ_DATA",
-        "PROJ_NETWORK", "LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONPATH", "PYTHONHOME",
-    }}
-    bundled = executable.parent / "_internal"
-    if os.name == "nt" and bundled.is_dir():
-        paths = [part for part in clean.get("PATH", "").split(os.pathsep)
-                 if not any(key in part.lower() for key in ("conda", "osgeo", "qgis"))]
-        clean["PATH"] = os.pathsep.join([str(bundled), str(bundled / "osgeo"), *paths])
-    subprocess.run([str(executable), "--cli", f"--settings={settings_file}"],
-                   cwd=executable.parent, env=clean, check=True)
-    return corrected_pair(output)
 
 
 def corrected_pair(folder):
