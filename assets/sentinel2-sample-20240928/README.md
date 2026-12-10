@@ -1,0 +1,1 @@
+Paired 72 × 72 example from the September 28, 2024 Sentinel-2A scene over Lake Pontchartrain. Contains modified Copernicus Sentinel data 2024. ACOLITE 20251013.0 (RAdCor, 60 m): L2W retains Rrs bands; L2R keeps only red, green and blue surface reflectance; both retain native latitude/longitude. This sample is a subset, not a different scene. No model training data are included.
