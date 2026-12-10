@@ -6,40 +6,38 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 ## EMIT Quick Start
 
-1. Enter an EMIT Level-1B scene name and download its RAD and OBS files with HyperCoast.
-2. Apply ACOLITE atmospheric correction.
-3. Inspect the Rrs spectrum and run the pretrained models to make Chl-a, TSS, and aCDOM(440) maps.
+**Released.** Uses [HyperCoast 0.29.0](https://pypi.org/project/HyperCoast/0.29.0/).
+
+1. Enter an EMIT Level-1B scene name and download the matching NASA RAD and OBS files with HyperCoast.
+2. Correct the scene with ACOLITE, then inspect L2W Rrs (sr⁻¹) with the interactive map or at a known location.
+3. Run the pretrained models. Use the matching L2R surface reflectance for the RGB background when available, then save all three products in one NetCDF.
 
 - [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html)
-- [View the Jupyter notebook on GitHub](book/emit-water-quality.ipynb)
+- [View the notebook on GitHub](book/emit-water-quality.ipynb)
 - [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
 
-[EMIT inference code and pretrained models](emit/workflow/)
+## PACE OCI Quick Start
 
-## PACE Quick Start
+**Preview.** Inference has merged upstream but is not in HyperCoast 0.29.0. The notebook installs the tested preview build.
 
-1. Download the matched PACE OCI Level-2 OC_AOP v3.2 and SFREFL v3.1 files with HyperCoast.
-2. Inspect AOP Rrs spectra. Use SFREFL only as the RGB backdrop; no additional ACOLITE correction is needed.
-3. View the published Chl-a, TSS, and aCDOM(440) maps and export all three layers as one NetCDF.
+1. Download the matching NASA Level-2 OC_AOP and SFREFL granules for the same overpass. No ACOLITE correction is needed.
+2. Inspect OC_AOP Rrs (sr⁻¹) and run the pretrained models on it. SFREFL supplies the true-color background only.
+3. Plot the estimates over that background and save the three products in one NetCDF. A paired sample ZIP lets you try the complete workflow without Earthdata login.
 
 - [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/pace-water-quality.html)
-- [View the Jupyter notebook on GitHub](book/pace-water-quality.ipynb)
+- [View the notebook on GitHub](book/pace-water-quality.ipynb)
 - [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/pace-water-quality.ipynb)
 
-This preview uses published results rather than running a new PACE model inference.
+## Sentinel-2 MSI Quick Start
 
-## Sentinel-2 Quick Start
+**Preview.** The notebook installs the tested HyperCoast build from [PR #321](https://github.com/opengeos/HyperCoast/pull/321).
 
-1. Download the Lake Pontchartrain Sentinel-2 Level-1C scene from Copernicus Data Space.
-2. Apply ACOLITE RAdCor atmospheric correction.
-3. Inspect the corrected Rrs spectrum, run the pretrained models, and save the Chl-a, TSS, and aCDOM(440) maps as one NetCDF.
+1. Enter a Sentinel-2 Level-1C scene name and download it with HyperCoast from Copernicus Data Space.
+2. Correct the scene with ACOLITE. Use L2W for Rrs (sr⁻¹) and inference, and L2R surface reflectance for the true-color background.
+3. Run the three pretrained models and save all products in one NetCDF. A paired Lake Pontchartrain sample skips the download and correction.
 
 - [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/sentinel-2-water-quality.html)
-- [View the Jupyter notebook on GitHub](book/sentinel-2-water-quality.ipynb)
-
-
-
-For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
+- [View the notebook on GitHub](book/sentinel-2-water-quality.ipynb)
 
 ## Research Scope
 
@@ -47,32 +45,34 @@ We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plank
 
 - **Chlorophyll-a (Chl-a):** A proxy for phytoplankton biomass.
 - **Total suspended solids (TSS):** The concentration of suspended particulate matter.
-- **Colored dissolved organic matter absorption (aCDOM):** Light absorption by colored dissolved organic matter, retrieved at 440 nm in the current EMIT workflow.
+- **Colored dissolved organic matter absorption (aCDOM):** Light absorption by colored dissolved organic matter, retrieved at 440 nm in all three tutorials.
 - **Phycocyanin (PC):** A pigment-based indicator of cyanobacteria. PC is part of the research scope and is not an output of the current release.
 
 ![PACE OCI chlorophyll-a map of the northern Gulf Coast with detailed coastal views](assets/pace-oci-chla-2025-01-16.png)
 
 **What this shows:** PACE OCI mapped chlorophyll-a, an indicator of phytoplankton biomass, along the northern Gulf Coast on January 16, 2025. The colors show satellite-estimated concentrations on a 0–30 mg m⁻³ scale.
 
-## Current Implementation and Upcoming Releases
+## Water-Quality Workflows
 
 ### EMIT Water Quality
 
 The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDOM(440) in optically complex waters. This work is part of the **NASA EMIT Science Team effort**, supported by NASA Grant **80NSSC24K0865**, and advances aquatic applications of spaceborne imaging spectroscopy.
 
+The released workflow uses [HyperCoast 0.29.0](https://pypi.org/project/HyperCoast/0.29.0/).
+
 Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
 
 ### PACE Water Quality
 
-PACE-based water-quality retrieval workflows are planned for release as part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
+The [PACE notebook](book/pace-water-quality.ipynb) runs pretrained models on OCI Level-2 OC_AOP Rrs. It overlays the three retrievals on same-overpass SFREFL true color and exports one NetCDF. New inference is available in the notebook's pinned preview; [PR #320](https://github.com/opengeos/HyperCoast/pull/320) is merged but is not part of the 0.29.0 release.
+
+This work is part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
 
 Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
 ### Sentinel-2 MSI Water Quality
 
-[Sentinel-2 MSI water-quality notebook](book/sentinel-2-water-quality.ipynb): download Sentinel-2 Level-1C from Copernicus, correct it with ACOLITE RAdCor, and use the lab’s MSI models to retrieve Chl-a, TSS, and CDOM absorption at 440 nm from the September 28, 2024 Lake Pontchartrain scene.
-
-The notebook includes a rendered preview and the inference helpers are bundled here. It uses the [pinned pretrained models and scalers](https://github.com/bingqing-liu/S2-Water-Quality/tree/76baa0251594d284fad2160548949524573ee10e/model). The example is not independent field validation.
+The [Sentinel-2 MSI notebook](book/sentinel-2-water-quality.ipynb) uses the 28 September 2024 Lake Pontchartrain scene and a small paired ACOLITE sample. It shows Rrs inspection, native HyperCoast model predictions, RGB overlays, and NetCDF export. The notebook uses a tested preview build while the upstream MSI model contribution is under review. Example maps are model estimates, not independent field validation.
 
 Mission website: [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
 
@@ -102,10 +102,10 @@ The documentation website uses the open-source [Jupyter Book project](https://ju
 
 ### Use HyperCoast
 
-[HyperCoast v0.28.1](https://github.com/opengeos/HyperCoast/releases/tag/v0.28.1) introduced the EMIT prediction functions. Install HyperCoast and the Coastal Water Quality inference package, which supplies the pretrained models:
+Use [HyperCoast 0.29.0](https://pypi.org/project/HyperCoast/0.29.0/) for EMIT. HyperCoast retrieves and verifies the pretrained weights and fitted scalers on first use.
 
 ```bash
-python -m pip install "hypercoast>=0.28.1" "git+https://github.com/bingqing-liu/Coastal-Water-Quality.git"
+python -m pip install "hypercoast[ml,legacy]==0.29.0"
 ```
 
 ```python
@@ -115,12 +115,10 @@ l2w = "scene_L2W.nc"
 chla = hypercoast.predict_emit_chla(l2w)
 tss = hypercoast.predict_emit_tss(l2w)
 acdom = hypercoast.predict_emit_acdom(l2w)
-# Or return all three together as an xarray.Dataset:
-products = hypercoast.predict_emit_water_quality(l2w)
 ```
 
 Use the `*_L2W.nc` output from ACOLITE, not NASA's EMIT Level-2A surface reflectance. HyperCoast calls the pretrained models; it does not perform atmospheric correction during inference.
 
-The individual functions return an `xarray.DataArray` with units and 2-D latitude/longitude coordinates on the native EMIT swath. The combined function returns an `xarray.Dataset` with `chla`, `tss`, and `acdom`. Pass `output_dir="new-output-folder"` to the combined function to save NetCDF and NumPy files; the folder must not already exist.
+Each function returns an `xarray.DataArray` with units and 2-D coordinates on the native EMIT grid. The notebook saves all three layers in one NetCDF.
 
 For the complete workflow, including scene download, atmospheric correction, and RGB overlays, see the [step-by-step EMIT tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/emit-water-quality.html).
