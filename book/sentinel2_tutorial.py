@@ -18,7 +18,8 @@ LABELS = {
 }
 
 
-def correct_scene(safe, acolite_dir, output, settings):
+def correct_scene(safe, acolite_dir, output, *, s2_target_res=60,
+                  l2w_mask_wave=1600, l2w_mask_threshold=0.1):
     """Run the previously tested ACOLITE package with the displayed settings."""
     safe, output = Path(safe).resolve(), Path(output).resolve()
     acolite_dir = Path(acolite_dir).resolve()
@@ -28,6 +29,19 @@ def correct_scene(safe, acolite_dir, output, settings):
         raise FileNotFoundError(f"Select the extracted ACOLITE folder: cannot find {executable}")
     output.mkdir(parents=True, exist_ok=True)
     settings_file = output / "acolite_settings.txt"
+    settings = f"""s2_target_res={s2_target_res}
+polygon=None
+limit=None
+atmospheric_correction=True
+atmospheric_correction_method=radcor
+l2w_parameters=Rrs_*
+rgb_rhot=True
+rgb_rhos=True
+map_l2w=False
+l2w_mask_wave={l2w_mask_wave}
+l2w_mask_threshold={l2w_mask_threshold}
+new_path=None
+"""
     settings_file.write_text(
         f"inputfile={safe}\noutput={output}\n" + settings.strip() + "\n", encoding="utf-8",
     )
