@@ -13,8 +13,36 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 ```{image} assets/hypercoast-project-logo.png
 :alt: HyperCoast open-source Python project logo
 :width: 180px
-:target: https://hypercoast.org/
-```
+:target: https://hypercoast.org/```
+
+## EMIT Quick Start
+
+1. Download the EMIT Level-1B radiance and observation files with HyperCoast.
+2. Apply ACOLITE atmospheric correction.
+3. Inspect the Rrs spectrum and run the pretrained models.
+
+- [Read the step-by-step tutorial](book/emit-water-quality.md)
+- [View the Jupyter notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
+- [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
+
+## PACE Quick Start
+
+1. Download the matched PACE OCI Level-2 OC_AOP and SFREFL files with HyperCoast.
+2. Inspect AOP Rrs spectra. Use SFREFL for the RGB backdrop; no ACOLITE correction is needed.
+3. View the published water-quality maps and export the three products as one NetCDF.
+
+- [Read the step-by-step tutorial](book/pace-water-quality.ipynb)
+- [View the Jupyter notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/pace-water-quality.ipynb)
+- [Open the notebook in Colab](https://colab.research.google.com/github/bingqing-liu/Coastal-Water-Quality/blob/main/book/pace-water-quality.ipynb)
+
+## Sentinel-2 Quick Start
+
+1. Download the Lake Pontchartrain Sentinel-2 Level-1C scene from Copernicus Data Space.
+2. Apply ACOLITE RAdCor atmospheric correction.
+3. Inspect the corrected Rrs spectrum, run the pretrained models, and save the Chl-a, TSS, and aCDOM(440) maps as one NetCDF.
+
+- [Read the step-by-step tutorial](book/sentinel-2-water-quality.ipynb)
+- [View the Jupyter notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/sentinel-2-water-quality.ipynb)
 
 ## Research Scope
 
