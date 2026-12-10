@@ -45,19 +45,19 @@ We use **EMIT (Earth Surface Mineral Dust Source Investigation)**, **PACE (Plank
 
 ## Current Implementation and Upcoming Releases
 
-### EMIT: Available Now
+### EMIT Water Quality
 
 The public EMIT workflow uses pretrained models to retrieve Chl-a, TSS, and aCDOM(440) in optically complex waters. This work is part of the **NASA EMIT Science Team effort**, supported by NASA Grant **80NSSC24K0865**, and advances aquatic applications of spaceborne imaging spectroscopy.
 
 Mission website: [NASA EMIT](https://earth.jpl.nasa.gov/emit/)
 
-### PACE: Tutorial Preview
+### PACE Water Quality
 
 PACE-based water-quality retrieval workflows are planned for release as part of the **NASA PACE Science and Applications Team (SAT-3)** effort, supported by NASA Grant **80NSSC24K1415**. We use PACE’s hyperspectral ocean-color observations to characterize diverse aquatic environments and develop algorithms that can transfer across missions.
 
 Mission website: [NASA PACE](https://pace.oceansciences.org/)
 
-### Sentinel-2 MSI: Lake Pontchartrain example
+### Sentinel-2 MSI Water Quality
 
 [Sentinel-2 MSI water-quality notebook](book/sentinel-2-water-quality.ipynb): download Sentinel-2 Level-1C from Copernicus, correct it with ACOLITE RAdCor, and use the lab’s MSI models to retrieve Chl-a, TSS, and CDOM absorption at 440 nm from the September 28, 2024 Lake Pontchartrain scene.
 
