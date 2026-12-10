@@ -28,6 +28,17 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 This preview uses published results rather than running a new PACE model inference.
 
+## Sentinel-2 Quick Start
+
+1. Download the Lake Pontchartrain Sentinel-2 Level-1C scene from Copernicus Data Space.
+2. Apply ACOLITE RAdCor atmospheric correction.
+3. Inspect the corrected Rrs spectrum, run the pretrained models, and save the Chl-a, TSS, and aCDOM(440) maps as one NetCDF.
+
+- [Read the step-by-step tutorial](https://bingqing-liu.github.io/Coastal-Water-Quality/book/sentinel-2-water-quality.html)
+- [View the Jupyter notebook on GitHub](book/sentinel-2-water-quality.ipynb)
+
+
+
 For local website builds, see [CONTRIBUTING.md](CONTRIBUTING.md#build-the-website-locally).
 
 ## Research Scope
