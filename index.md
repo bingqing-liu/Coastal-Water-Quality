@@ -6,7 +6,7 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 [Start the EMIT water-quality tutorial](book/emit-water-quality.ipynb) · [Start the PACE water-quality tutorial](book/pace-water-quality.ipynb) · [Start the Sentinel-2 MSI water-quality tutorial](book/sentinel-2-water-quality.ipynb)
 
-**NASA missions:** [EMIT](https://earth.jpl.nasa.gov/emit/) · [PACE](https://pace.gsfc.nasa.gov/)
+**Satellite missions:** [NASA EMIT](https://earth.jpl.nasa.gov/emit/) · [NASA PACE](https://pace.gsfc.nasa.gov/) · [Copernicus Sentinel-2 (ESA)](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2)
 
 **Software used in the tutorials:** [HyperCoast](https://hypercoast.org/)
 
@@ -16,13 +16,20 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 :target: https://hypercoast.org/
 ```
 
+```{image} assets/marine-optics-ocean-color.png
+:alt: Marine optics diagram showing how light reflects, scatters, and is absorbed in clear and turbid water
+:width: 680px
+```
+
 ## EMIT Quick Start
 
 **Released.** Uses [HyperCoast 0.29.0](https://pypi.org/project/HyperCoast/0.29.0/).
 
 1. Enter an EMIT Level-1B scene name and download the matching NASA RAD and OBS files with HyperCoast.
 2. Correct the scene with ACOLITE, then inspect L2W Rrs (sr⁻¹) with the interactive map or at a known location.
-3. Run the pretrained models. Use the matching L2R surface reflectance for the RGB background when available, then save all three products in one NetCDF.
+3. Run the pretrained models, apply the optional 10 m water mask, and plot the results over the matching L2R true-color image. Save all three products in one NetCDF.
+
+**Try the paired coastal Texas sample:** The ZIP contains matching ACOLITE L2W, L2R RGB, and the 10 m land/water mask. No Earthdata login or ACOLITE correction is needed to run the sample.
 
 - [Read the step-by-step tutorial](book/emit-water-quality.ipynb)
 - [View the notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
@@ -46,7 +53,7 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 1. Enter a Sentinel-2 Level-1C scene name and download it with HyperCoast from Copernicus Data Space.
 2. Correct the scene with ACOLITE. Use L2W for Rrs (sr⁻¹) and inference, and L2R surface reflectance for the true-color background.
-3. Run the three pretrained models and save all products in one NetCDF. A paired Lake Pontchartrain sample skips the download and correction.
+3. Run the three pretrained models, apply the optional 10 m water mask, and save all products in one NetCDF. The paired Lake Pontchartrain sample includes L2W, L2R RGB, and the mask.
 
 - [Read the step-by-step tutorial](book/sentinel-2-water-quality.ipynb)
 - [View the notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/sentinel-2-water-quality.ipynb)
