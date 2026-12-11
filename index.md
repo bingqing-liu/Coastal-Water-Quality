@@ -1,7 +1,5 @@
 # Coastal Water Quality
 
-## AI-Enabled Hyperspectral and Multispectral Remote Sensing for Aquatic Ecosystems
-
 Coastal Water Quality integrates satellite remote sensing, aquatic optics, field-based bio-optical measurements, and artificial intelligence (AI) to monitor water quality and characterize aquatic ecosystems across inland, estuarine, and coastal waters. We develop transferable algorithms using NASA’s hyperspectral EMIT and PACE observations and multispectral Sentinel-2 MSI observations.
 
 [Start the EMIT water-quality tutorial](book/emit-water-quality.ipynb) · [Start the PACE water-quality tutorial](book/pace-water-quality.ipynb) · [Start the Sentinel-2 MSI water-quality tutorial](book/sentinel-2-water-quality.ipynb)
