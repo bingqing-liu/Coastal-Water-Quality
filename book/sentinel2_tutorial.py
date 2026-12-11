@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-DISPLAY_LIMITS = {"chla": 30, "tss": 50, "acdom": 5}
+DISPLAY_LIMITS = {"chla": 30, "tss": 40, "acdom": 3}
 
 
 LABELS = {
