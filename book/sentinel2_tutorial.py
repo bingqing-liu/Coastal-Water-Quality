@@ -75,14 +75,16 @@ def viz_water_quality(chla, tss, acdom, l2r):
         names = sorted(k for k in rgb_ds.data_vars if re.fullmatch(r"rhos_\d+(\.\d+)?", k))
         bands = [min(names, key=lambda k: abs(float(k.split("_")[-1]) - w)) for w in (665, 560, 492)]
         rgb = np.stack([rgb_ds[k].values for k in bands], axis=-1)
+    valid_rgb = np.isfinite(rgb).all(axis=-1, keepdims=True)
     rgb = np.clip(np.nan_to_num(rgb, nan=0.0) / 0.15, 0, 1) ** (1 / 2.2)
+    rgb = np.concatenate([rgb, valid_rgb.astype(rgb.dtype)], axis=-1)
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), layout="constrained")
     for arr, ax in zip((chla, tss, acdom), axes):
         label, unit = LABELS[arr.name]
         ax.imshow(rgb)
         layer = ax.imshow(np.ma.masked_invalid(arr.values), vmin=0, vmax=DISPLAY_LIMITS[arr.name],
-                          cmap="turbo", alpha=0.87)
+                          cmap="jet", alpha=0.85)
         ax.set(title=label)
         ax.set_axis_off()
-        fig.colorbar(layer, ax=ax, orientation="horizontal", label=unit, shrink=0.75)
+        fig.colorbar(layer, ax=ax, label=unit, shrink=0.75)
     return fig
