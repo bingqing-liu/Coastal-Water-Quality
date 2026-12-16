@@ -23,11 +23,11 @@ Coastal Water Quality integrates satellite remote sensing, aquatic optics, field
 
 **Released.** Uses [HyperCoast 0.29.0](https://pypi.org/project/HyperCoast/0.29.0/).
 
-1. Enter an EMIT Level-1B scene name and download the matching NASA RAD and OBS files with HyperCoast.
-2. Correct the scene with ACOLITE, then inspect L2W Rrs (sr⁻¹) with the interactive map or at a known location.
-3. Run the pretrained models, apply the optional 10 m water mask, and plot the results over the matching L2R true-color image. Save all three products in one NetCDF.
+1. Run the setup cell, then download the full preprocessed October 6, 2024 coastal Texas EMIT scene in the notebook. No Earthdata login or ACOLITE run is needed for the workshop example.
+2. Use HyperCoast's interactive map to view 559 nm water reflectance and click a valid water pixel to inspect its Rrs spectrum.
+3. Run the three pretrained models, compare the products with HyperCoast, and save chlorophyll-a, TSS, and CDOM with their latitude and longitude in one NetCDF.
 
-**Try the paired coastal Texas sample:** The ZIP contains matching ACOLITE L2W, L2R RGB, and the 10 m land/water mask. No Earthdata login or ACOLITE correction is needed to run the sample.
+To process a different scene, follow the optional Level-1B download and ACOLITE steps in the notebook.
 
 - [Read the step-by-step tutorial](book/emit-water-quality.ipynb)
 - [View the notebook on GitHub](https://github.com/bingqing-liu/Coastal-Water-Quality/blob/main/book/emit-water-quality.ipynb)
